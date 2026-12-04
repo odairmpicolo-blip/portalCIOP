@@ -134,6 +134,14 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 .key{display:flex;gap:30px;font-size:21px;color:var(--muted);margin-top:10px}
 .key i{display:inline-block;width:5px;height:20px;border-radius:3px;margin-right:10px;vertical-align:-4px}
 .wk .hwr{grid-template-columns:100px 1fr 150px;height:74px}.wk .hwv{font-size:24px;gap:8px}.wk .hwv s{font-size:20px}.wk .hwv small{font-size:16px}.wk .tl .t{width:3px}.wk .ext{font:700 20px Outfit;color:var(--orange);letter-spacing:.04em}
+.fq{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin-top:20px}
+.fr{display:grid;grid-template-columns:128px 1fr 150px 108px;gap:16px;align-items:center;height:66px;border-bottom:1px solid rgba(130,190,255,.1)}
+.fr .nm{font:800 27px Sora;line-height:1}.fr .nm small{display:block;font:560 14px Outfit;color:var(--faint);margin-top:3px;letter-spacing:.04em}
+.fb{display:grid;gap:5px}.fb i{display:block;height:13px;border-radius:99px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*60ms + 300ms)}
+.fb i.a{background:rgba(169,187,214,.45)}.fb i.n{background:linear-gradient(90deg,#ff6a2c,#ffb02c)}.fb i.k{background:linear-gradient(90deg,#14a67a,#2ee6a6)}
+.fr .fv{font:800 24px Sora;font-variant-numeric:tabular-nums;white-space:nowrap}.fr .fv s{font:560 20px Outfit;color:var(--faint);text-decoration:none}.fr .fv i{font-style:normal;color:var(--orange)}.fr .fv.ok i{color:var(--green)}.fr .fv small{font:560 15px Outfit;color:var(--muted);margin-left:4px}
+.fr .ex{font:800 18px Sora;letter-spacing:.06em;color:var(--orange)}
+.fr .vg{font:560 19px Outfit;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.fr .vg b{color:#fff;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -197,19 +205,25 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
   <div class="hw"><div class="hwh"><span>Linha</span><span>Saídas do dia · 05h às 23h</span><span>Intervalo médio no entrepico</span></div><div id="hwRows"></div>
   <div class="axis"><div></div><div id="hwAxis"></div><div></div></div></div>
   <div class="key"><span><i style="background:var(--cyan)"></i>Saída mantida</span><span><i style="background:var(--orange)"></i>Saída retirada</span><span><i style="background:var(--green)"></i>Saída com horário novo</span><span><i style="background:rgba(61,225,255,.4);width:26px;height:12px"></i>Entrepico 09h–16h</span></div>
-  <div class="foot"><span>Indicativo: calculado sobre as saídas das tabelas Úteis x Proposta</span><span class="pg"></span></div>
+  <div class="foot"><span>Frequência da planilha Proposta Integral; ≈ calculado pelas tabelas Úteis x Proposta</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
-  <div class="eye">Tempo de espera · fim de semana</div>
-  <h2 style="font-size:70px">Sábados e domingos: <em>intervalo</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre saídas ao longo do dia. Linhas extintas deixam de ter saída.</p>
-  <div class="two wk">
-    <div><h3><span>Sábados</span></h3><div id="wkSab"></div></div>
-    <div><h3><span>Domingos</span></h3><div id="wkDom"></div></div>
-  </div>
-  <div class="key"><span><i style="background:var(--cyan)"></i>Saída mantida</span><span><i style="background:var(--orange)"></i>Saída retirada</span><span><i style="background:var(--green)"></i>Saída com horário novo</span></div>
-  <div class="foot"><span>Indicativo: só linhas com tabela comparável</span><span class="pg"></span></div>
+  <div class="eye">Tempo de espera · sábados</div>
+  <h2 style="font-size:70px">Sábados: <em>frequência</em> antes e depois</h2>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo entre ônibus por linha, antes e depois, e viagens que continuam. Linhas extintas deixam de ter saída.</p>
+  <div class="fq" id="fqSab"></div>
+  <div class="key"><span><i style="background:var(--faint)"></i>Frequência hoje</span><span><i style="background:var(--orange)"></i>Frequência proposta</span><span><i style="background:var(--green)"></i>Mantida</span></div>
+  <div class="foot"><span>Fonte: planilha Proposta Integral (113.551 km) · frequência = intervalo entre saídas</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Tempo de espera · domingos</div>
+  <h2 style="font-size:70px">Domingos: <em>frequência</em> antes e depois</h2>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo entre ônibus por linha. Em 107, 803 e 900 a operação deixa de existir aos domingos. A 425 é suprimida e a 417 assume o atendimento.</p>
+  <div class="fq" id="fqDom"></div>
+  <div class="key"><span><i style="background:var(--faint)"></i>Frequência hoje</span><span><i style="background:var(--orange)"></i>Frequência proposta</span><span><i style="background:var(--green)"></i>Mantida</span></div>
+  <div class="foot"><span>Fonte: planilha Proposta Integral (113.551 km) · frequência = intervalo entre saídas</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
@@ -227,7 +241,7 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 </div></section>
 
 <div class="progress" id="prog"></div>
-<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 10</span><button id="next" aria-label="Seguinte">›</button></div>
+<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 11</span><button id="next" aria-label="Seguinte">›</button></div>
 
 <script>
 /* Linha, viagens hoje, viagens retiradas, km hoje, km retirado/dia, tag, estimado */
@@ -306,6 +320,7 @@ $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
 $("fechoLista").innerHTML='<li><b>'+f(tU)+' km</b> por dia útil, em '+UTIL.length+' linhas.</li><li><b>'+f(vRet,0)+' viagens</b> deixam de sair em dia útil.</li><li>A rede útil cai de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li><li>Sábados e domingos somam <b>'+f(mS+mD,0)+' km</b> no mês.</li>';
 
 
+var FQU={"101":[30,60],"420":[17,35],"112":[22,32],"405":[12,25],"803":[18,22],"113":[12,15],"110/111":[23,35],"404":[22,43],"306":[22,44],"501":[15,20],"311":[14,18]};
 var HW={"109":{"a":[345,360,375,390,405,420,435,450,465,480,495,510,525,540,555,570,585,600,615,630,645,660,675,690,705,720,735,750,765,780,795,810,825,840,855,870,885,900,915,930,945,960,975,995,1010,1030,1045,1065,1080,1100,1115,1135,1150,1170,1183,1196,1209,1222,1235,1248,1261,1274,1287,1300,1313,1326,1339,1352,1365,1378,1391,1404,1417],"b":[360,390,420,450,480,510,540,570,600,630,660,690,720,750,780,810,840,870,900,930,960,995,1030,1065,1100,1135,1170,1196,1222,1248,1274,1300,1326,1352,1378,1404]},"113":{"a":[350,360,370,375,390,397,410,418,431,439,454,460,475,480,491,500,510,520,535,547,551,559,571,583,595,607,619,631,643,655,667,679,691,703,715,727,739,751,763,775,787,799,811,823,835,847,859,871,883,895,908,921,934,947,960,973,986,999,1012,1024,1041,1054,1067,1080,1093,1106,1119,1132,1145,1158,1170,1184,1200,1223,1230,1260,1290,1320,1345,1350,1365,1380,1408,1410],"b":[350,360,370,375,390,397,410,418,431,439,454,460,475,480,491,500,510,520,535,540,550,565,571,580,595,610,625,640,655,670,685,700,715,730,745,760,775,790,805,820,835,850,865,880,910,925,940,960,973,986,999,1012,1024,1041,1054,1067,1080,1093,1106,1119,1132,1145,1158,1170,1184,1200,1223,1230,1260,1290,1320,1345,1350,1365,1380,1408,1410]},"306":{"a":[390,435,490,514,535,558,579,602,623,646,667,690,711,734,755,778,799,822,843,866,887,910,931,954,980,998,1030,1042,1090,1150,1192,1195,1236,1280,1324,1368,1408],"b":[390,435,490,514,535,558,579,623,667,711,755,799,843,887,931,980,998,1030,1042,1090,1150,1192,1195,1236,1280,1324,1368,1408]},"311":{"a":[330,345,360,373,390,398,415,425,432,440,445,450,465,475,487,501,515,529,543,557,571,585,599,613,627,641,655,669,683,697,711,725,739,753,767,781,785,795,809,823,837,851,865,879,893,907,921,935,949,963,977,991,1005,1019,1033,1047,1059,1071,1083,1095,1105,1117,1129,1141,1152,1165,1180,1184,1200,1201,1220,1225,1240,1260,1280,1300,1320,1340,1360,1380,1400,1420],"b":[330,345,360,373,390,398,415,425,432,440,445,450,465,475,487,501,515,529,543,561,578,595,613,631,648,665,683,701,718,735,753,771,785,788,805,823,841,858,875,893,911,928,949,963,977,991,1005,1019,1033,1047,1059,1071,1083,1095,1105,1117,1129,1141,1152,1165,1180,1184,1200,1201,1225,1230,1240,1260,1290,1300,1320,1350,1360,1380,1410,1420]},"404":{"a":[322,357,369,377,389,399,418,422,446,470,494,518,537,558,580,601,623,644,666,687,709,730,752,773,795,816,838,859,881,902,924,945,967,988,1010,1035,1060,1085,1110,1135,1160,1182,1204,1226,1240,1264,1302,1340,1378,1416],"b":[322,357,369,377,389,399,418,422,446,470,494,518,537,558,580,601,644,687,730,773,816,859,902,945,988,1010,1035,1060,1085,1110,1135,1160,1182,1226,1264,1302,1340,1378,1416]},"405":{"a":[345,355,377,388,394,403,410,420,432,443,454,470,485,510,526,535,560,585,610,635,660,685,710,723,735,748,760,773,785,803,810,822,841,848,860,878,897,916,935,953,972,991,1010,1026,1042,1058,1073,1086,1102,1118,1134,1150,1162,1179,1206,1211,1223,1242,1256,1278,1317,1355,1395],"b":[345,355,377,388,394,403,410,420,432,443,454,470,485,510,526,535,560,585,610,635,660,685,710,735,760,785,810,835,860,885,910,935,960,972,991,1010,1026,1042,1058,1073,1086,1102,1118,1134,1150,1162,1179,1206,1211,1223,1242,1256,1278,1317,1355,1395]},"802":{"a":[360,385,403,413,420,428,436,443,450,465,502,525,532,540,577,615,652,690,707,727,749,771,787,803,829,855,867,881,932,960,1002,1029,1050,1069,1095,1125,1145,1162,1174,1202,1218],"b":[360,385,403,413,420,428,436,443,450,465,502,525,532,540,690,707,727,749,771,787,803,829,855,867,932,960,1002,1029,1050,1069,1095,1125,1145,1162,1174,1202,1218]},"803":{"a":[330,342,356,366,376,385,390,398,410,414,422,428,432,439,448,455,467,476,488,494,500,518,530,537,539,557,575,593,611,629,647,665,683,701,719,737,755,773,791,809,827,845,863,881,899,917,935,953,971,980,1003,1022,1031,1040,1049,1055,1062,1082,1085,1103,1112,1121,1130,1146,1155,1164,1169,1184,1195,1210,1218,1237,1248,1255,1295,1315,1345,1375,1385,1405,1420,1435],"b":[330,342,356,366,376,385,390,398,410,414,422,428,432,439,448,455,467,476,488,494,500,518,530,537,539,557,575,598,620,643,665,688,710,733,755,778,800,823,845,868,890,913,935,953,980,1003,1022,1031,1040,1049,1055,1062,1076,1082,1103,1112,1121,1130,1146,1155,1164,1169,1184,1190,1210,1218,1237,1248,1375,1385,1420]},"804":{"a":[360,379,396,398,415,417,434,436,453,455,472,474,491,493,510,512,529,531,548,550,567,569,586,605,626,645,677,680,697,700,717,720,737,740,757,760,777,780,797,800,817,820,840,857,860,940,945,960,965,980,985,1000,1005,1020,1025,1040,1045,1060,1065,1080,1085,1100,1110,1120,1125,1140,1145,1165,1180,1200,1220],"b":[360,379,396,398,415,417,434,436,453,455,472,474,491,493,510,512,529,531,548,550,567,569,586,605,626,645,677,680,697,700,717,720,737,740,757,760,777,780,797,800,817,820,840,857,860,935,940,960,965,985,990,1010,1015,1035,1040,1060,1065,1085,1090,1110,1115,1135,1140,1160,1165,1190,1215]},"913":{"a":[404,421,438,455,472,484,506,523,540,574,585,608,642,676,710,744,778,812,846,880,914,948,965,982,999,1021,1038,1055,1072,1094,1116,1138,1157,1176,1335],"b":[404,421,438,455,472,484,506,523,540,574,585,608,948,965,982,999,1021,1038,1055,1072,1094,1116,1138,1157,1176,1335]}};
 (function(){
   var order=["109","113","306","311","404","405","802","803","913"],A0=300,A1=1400,W=A1-A0;
@@ -318,8 +333,8 @@ var HW={"109":{"a":[345,360,375,390,405,420,435,450,465,480,495,510,525,540,555,
     var ticks="",n=0;
     a.forEach(function(m){ticks+='<i class="t '+(setB[m]?"k":"r")+'" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
     b.forEach(function(m){if(!setA[m])ticks+='<i class="t n" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
-    var ha=hm(a),hb=hm(b),ch=ha&&hb?hb-ha:0;
-    rows+='<div class="hwr" style="--d:'+ri+'"><span class="nm">'+k+'</span><div class="tl"><span class="zone" style="left:'+pos(540)+'%;width:'+(pos(960)-pos(540))+'%"></span>'+ticks+'</div><div class="hwv'+(ch<2?" ok":"")+'">'+(ha?'<s>'+f(ha,0)+'</s>→<i>'+f(hb,0)+'</i><small>min'+(ch>=2?' ('+(ch>0?'+':'')+f(ch,0)+')':' · sem mudança')+'</small>':'-')+'</div></div>';
+    var ha=hm(a),hb=hm(b),of=FQU[k],approx=!of;if(of){ha=of[0];hb=of[1]}var ch=ha&&hb?hb-ha:0;
+    rows+='<div class="hwr" style="--d:'+ri+'"><span class="nm">'+k+'</span><div class="tl"><span class="zone" style="left:'+pos(540)+'%;width:'+(pos(960)-pos(540))+'%"></span>'+ticks+'</div><div class="hwv'+(ch<2?" ok":"")+'">'+(ha?'<s>'+(approx?'≈':'')+f(ha,0)+'</s>→<i>'+f(hb,0)+'</i><small>min'+(ch>=2?' ('+(ch>0?'+':'')+f(ch,0)+')':' · sem mudança')+'</small>':'-')+'</div></div>';
   });
   $("hwRows").innerHTML=rows;
   var ax="";[6,9,12,15,18,21].forEach(function(h){ax+='<span style="left:'+pos(h*60)+'%">'+String(h).padStart(2,"0")+'h</span>'});
@@ -328,25 +343,21 @@ var HW={"109":{"a":[345,360,375,390,405,420,435,450,465,480,495,510,525,540,555,
 })();
 
 
-var WK={"sab":[{"k":"420","ext":false,"a":[340,358,362,375,393,397,410,428,432,445,463,467,480,498,502,515,533,537,550,568,572,585,603,607,620,638,642,655,673,677,690,708,712,725,743,747,760,778,782,795,813,817,830,848,852,865,883,887,900,918,922,935,953,957,970,988,992,1005,1023,1027,1040,1058,1062,1075,1093,1097,1110,1128,1132,1145,1163,1167,1180,1198,1202,1215,1233,1237,1250,1268,1272,1285,1303,1307,1320,1338,1342,1355,1362,1373,1375,1377,1390,1408,1412,1425],"b":[340,358,362,375,393,397,410,428,432,445,463,467,480,498,502,515,533,537,550,568,572,585,603,607,620,638,642,655,673,677,690,708,712,725,743,747,760,778,782,795,813,817,830,848,852,865,887,900,918,957,970,988,1027,1040,1058,1097,1110,1128,1167,1180,1198,1237,1250,1268,1307,1320,1338,1362,1375,1377,1390,1408]},{"k":"800","ext":true,"a":[],"b":[]},{"k":"804","ext":true,"a":[360,385,392,410,417,436,442,461,468,486,493,512,518,537,544,562,569,594,613,638,667,675,694,702,720,729,747,755,774,782,800,809,827,835,854,900,927,935,954,962,980,989,1007,1015,1034,1042,1060,1069,1087,1095,1114,1122,1149,1167,1194],"b":[]},{"k":"806","ext":true,"a":[],"b":[]},{"k":"900","ext":true,"a":[372,540,566,592,618,644,670,696,722,748,774,800,826,852,878,904,930,956,982,1008,1034,1060,1086,1112,1138,1164,1190,1216,1242,1268,1294,1320,1362,1382],"b":[]},{"k":"913","ext":true,"a":[399,425,439,459,479,499,522,539,552,585,599,618,651,684,717,750,783,816,849,882,915,948,981,1014,1047,1080,1113,1146,1179,1212,1245,1277,1310,1340],"b":[]}],"dom":[{"k":"400","ext":false,"a":[326,351,377,402,428,453,479,504,530,555,581,606,632,657,683,708,734,759,785,810,836,861,887,912,938,963,989,1014,1040,1065,1091,1116,1140,1165,1190,1215,1240,1265,1290,1315,1340,1365,1390,1415],"b":[330,351,385,402,436,470,487,521,555,572,606,640,657,691,725,742,776,810,827,861,895,912,946,980,997,1031,1065,1082,1116,1150,1165,1190,1215,1240,1265,1290,1315,1340,1365,1390,1415]},{"k":"420","ext":false,"a":[340,352,372,380,382,402,410,412,432,440,442,462,470,472,492,500,502,522,530,532,552,560,562,582,590,592,612,620,622,642,650,652,672,680,682,702,710,712,732,740,742,762,770,772,792,800,802,822,830,832,852,860,862,882,890,892,912,920,922,942,950,952,972,980,982,1002,1010,1012,1032,1040,1042,1062,1070,1072,1092,1100,1102,1122,1130,1132,1152,1160,1162,1182,1190,1192,1212,1220,1222,1242,1250,1252,1272,1280,1282,1302,1310,1312,1332,1340,1342,1362,1370,1372,1392,1400,1402,1422,1430,1432],"b":[15,340,355,392,405,420,457,470,485,522,535,550,587,600,615,652,665,680,717,730,745,782,795,810,847,860,875,912,925,940,977,990,1005,1042,1055,1070,1107,1120,1135,1172,1185,1200,1237,1250,1265,1302,1315,1330,1367,1380,1395,1432]},{"k":"425","ext":false,"a":[347,382,388,417,423,452,458,487,493,522,528,557,563,592,598,627,633,662,668,697,703,732,738,767,773,802,808,837,843,872,878,907,913,942,948,977,983,1012,1018,1047,1053,1082,1088,1117,1123,1152,1158,1185,1225,1265,1305,1345,1385,1425],"b":[347,388,417,452,458,487,493,522,528,557,563,592,598,627,633,662,668,697,703,732,738,767,773,802,808,837,878,910,950,990,1030,1070,1108,1146,1185,1225,1265,1305,1345,1385,1425]},{"k":"803","ext":true,"a":[693,723,753,783,813,843,873,903,933,963,993,1023,1053,1083,1113,1143,1173,1203,1233,1288,1293,1378],"b":[]},{"k":"900","ext":true,"a":[534,564,594,624,654,684,714,744,774,804,834,864,894,924,954,984,1014,1044,1074,1104,1134,1164,1194,1224,1254,1284],"b":[]}]};
+var FQ={"Sáb":[{"l":"102","p":"Após as 14h","va":85,"vn":67,"fa":20,"fn":40,"fnr":null},{"l":"104","p":"Após as 14h","va":85,"vn":67,"fa":20,"fn":40,"fnr":null},{"l":"107","p":"Dia todo","va":56,"vn":0,"fa":25,"fn":null,"fnr":"-"},{"l":"112","p":"Após as 14h","va":73,"vn":60,"fa":31,"fn":40,"fnr":null},{"l":"113","p":"Após as 14h","va":74,"vn":60,"fa":30,"fn":40,"fnr":null},{"l":"301","p":"Após as 18h","va":52,"vn":47,"fa":50,"fn":90,"fnr":null},{"l":"302","p":"Após as 18h","va":60,"vn":51,"fa":45,"fn":90,"fnr":null},{"l":"303","p":"Após as 18h","va":69,"vn":60,"fa":40,"fn":80,"fnr":null},{"l":"310","p":"Dia todo","va":30,"vn":0,"fa":55,"fn":null,"fnr":"-"},{"l":"400","p":"Após as 18h","va":69,"vn":58,"fa":32,"fn":64,"fnr":null},{"l":"402","p":"Após as 18h","va":72,"vn":62,"fa":32,"fn":64,"fnr":null},{"l":"420","p":"Após as 14h","va":65,"vn":48,"fa":35,"fn":70,"fnr":null},{"l":"426","p":"Após as 18h","va":72,"vn":62,"fa":32,"fn":64,"fnr":null},{"l":"800","p":"Dia todo","va":4,"vn":0,"fa":null,"fn":null,"fnr":"-"},{"l":"803","p":"Dia todo","va":100,"vn":37,"fa":17,"fn":29,"fnr":null},{"l":"804","p":"Dia todo","va":32,"vn":0,"fa":null,"fn":null,"fnr":"-"},{"l":"806","p":"Dia todo","va":45,"vn":0,"fa":null,"fn":null,"fnr":"-"},{"l":"900","p":"Dia todo","va":62,"vn":0,"fa":null,"fn":null,"fnr":"-"},{"l":"913","p":"Dia todo","va":41,"vn":0,"fa":null,"fn":null,"fnr":"-"}],"Dom":[{"l":"102","p":"Dia todo","va":56,"vn":28,"fa":40,"fn":80,"fnr":null},{"l":"104","p":"Dia todo","va":56,"vn":28,"fa":40,"fn":80,"fnr":null},{"l":"107","p":"Dia todo","va":45,"vn":0,"fa":50,"fn":null,"fnr":"-"},{"l":"301","p":"Dia todo","va":45,"vn":28,"fa":50,"fn":90,"fnr":null},{"l":"302","p":"Dia todo","va":56,"vn":27,"fa":40,"fn":90,"fnr":null},{"l":"303","p":"Dia todo","va":58,"vn":29,"fa":40,"fn":80,"fnr":null},{"l":"400","p":"Dia todo","va":64,"vn":33,"fa":34,"fn":85,"fnr":null},{"l":"402","p":"Dia todo","va":47,"vn":33,"fa":34,"fn":85,"fnr":null},{"l":"413","p":"Dia todo","va":68,"vn":36,"fa":34,"fn":68,"fnr":null},{"l":"420","p":"Dia todo","va":75,"vn":35,"fa":30,"fn":65,"fnr":null},{"l":"423","p":"Dia todo","va":69,"vn":40,"fa":34,"fn":68,"fnr":null},{"l":"425/417","p":"Dia todo","va":63,"vn":71,"fa":35,"fn":null,"fnr":"-"},{"l":"426","p":"Dia todo","va":45,"vn":29,"fa":34,"fn":85,"fnr":null},{"l":"803","p":"Dia todo","va":38,"vn":0,"fa":30,"fn":null,"fnr":"-"},{"l":"900","p":"Dia todo","va":46,"vn":0,"fa":30,"fn":null,"fnr":"-"}]};
 (function(){
-  var A0=300,A1=1440,W=A1-A0,pos=function(m){return (m-A0)/W*100};
-  function hw(a){return a.length>1?(a[a.length-1]-a[0])/(a.length-1):null}
-  function col(list,id,off){
-    var h="";
-    list.forEach(function(d,ri){
-      var A={},B={},n=0,t="";d.b.forEach(function(m){B[m]=1});d.a.forEach(function(m){A[m]=1});
-      d.a.forEach(function(m){t+='<i class="t '+(B[m]?"k":"r")+'" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
-      d.b.forEach(function(m){if(!A[m])t+='<i class="t n" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
-      var v;
-      if(d.ext)v='<div class="ext">LINHA EXTINTA</div>';
-      else{var ha=hw(d.a),hb=hw(d.b);v='<div class="hwv"><s>'+f(ha,0)+'</s>→<i>'+f(hb,0)+'</i><small>min</small></div>'}
-      var tl=(d.a.length||d.b.length)?'<div class="tl">'+t+'</div>':'<div class="tl" style="display:grid;place-items:center;font:560 20px Outfit;color:var(--faint)">sem horários na tabela</div>';
-      h+='<div class="hwr" style="--d:'+(ri+off)+'"><span class="nm">'+d.k+'</span>'+tl+v+'</div>';
-    });
+  function fm(v){return v==null?"-":v}
+  function render(list,id,mx){
+    var half=Math.ceil(list.length/2),cols=[list.slice(0,half),list.slice(half)],h="",n=0;
+    cols.forEach(function(c){h+="<div>";c.forEach(function(r){
+      var ext=r.vn===0,none=r.fn==null&&!ext,same=r.fa!=null&&r.fn===r.fa,
+          wa=r.fa?Math.min(100,r.fa/mx*100):0,wn=r.fn?Math.min(100,r.fn/mx*100):0,d=n++;
+      var bars=(r.fa||r.fn)?'<div class="fb" style="--d:'+d+'"><i class="a" style="width:'+wa+'%"></i>'+(r.fn?'<i class="'+(same?"k":"n")+'" style="width:'+wn+'%"></i>':'')+'</div>':'<div class="fb"></div>';
+      var val=ext?'<div class="ex">LINHA EXTINTA</div>':(r.fa&&r.fn?'<div class="fv'+(same?" ok":"")+'"><s>'+r.fa+'</s>→<i>'+r.fn+'</i><small>min</small></div>':'<div class="fv"><small>sem frequência fixa</small></div>');
+      h+='<div class="fr" style="--d:'+d+'"><span class="nm">'+r.l+'<small>'+r.p+'</small></span>'+bars+val+'<div class="vg"><b>'+r.vn+'</b> de '+r.va+'<br>viagens</div></div>';
+    });h+="</div>"});
     $(id).innerHTML=h;
   }
-  col(WK.sab,"wkSab",0);col(WK.dom,"wkDom",2);
+  render(FQ["Sáb"],"fqSab",100);render(FQ["Dom"],"fqDom",100);
 })();
 
 var slides=[].slice.call(document.querySelectorAll(".slide")),cur=0;
