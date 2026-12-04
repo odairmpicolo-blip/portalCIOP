@@ -176,7 +176,7 @@ th{font-size:19px}td{font-size:26px;padding:5px 10px}td:first-child{font-size:28
 .fb{gap:7px}.fb i{height:17px}
 .fr .fv{font-size:32px}.fr .fv s{font-size:25px}.fr .fv small{font-size:19px}.fr .ex{font-size:22px}.fr .vg{font-size:24px}
 .close ul{font-size:36px}.close h2{font-size:72px}
-#premissas .glass{padding:22px 34px}#premissas .d{font-size:25px!important;line-height:1.38!important}
+#premissas .glass{padding:34px 40px}#premissas .d{font-size:30px!important;line-height:1.42!important;color:#fff}
 
 footer.portal-site-footer,.portal-site-footer,.ciop-session,.portal-loading-overlay{display:none!important}
 html body.kiosk,html.dk-dark body.kiosk,html.dk-light body.kiosk{background:#02060f!important;color:var(--tc-ink)!important}
@@ -413,13 +413,10 @@ $("barsSab").innerHTML=barras(sS,sS[0][1]).replace(/<span class="rk">\d+<\/span>
 $("barsDom").innerHTML=barras(sD,sS[0][1]).replace(/<span class="rk">\d+<\/span>/g,"");
 
 $("premissas").innerHTML=
- '<article class="glass card"><div class="lbl">Fonte dos números</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">Redução por linha conforme o arquivo RESUMO (dia útil, sábado e domingo), acrescida das retiradas posteriores: linhas 107 e 512, carro 2 da 109, carro 1 da 121 e carro 2 da 306.</p></article>'+
- '<article class="glass card"><div class="lbl">Valores estimados (≈)</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">Linhas 413/419 e 414/430: ciclos da tabela proposta × km médio por ciclo, por falta de tabela original. Linhas 102/302: saldo informado no arquivo de proposta.</p></article>'+
- '<article class="glass card"><div class="lbl">Dias do mês</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">'+D.util+' dias úteis, '+D.sab+' sábados e '+D.dom+' domingos, como no RESUMO. Considera apenas o km produtivo; o km ocioso não foi reduzido.</p></article>'+
- '<article class="glass card"><div class="lbl">Motoristas</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">Estimativa por horas de direção (km ÷ velocidade ÷ jornada), sem escala real de jornadas. Premissas ajustáveis no slide.</p></article>'+
- '<article class="glass card"><div class="lbl">Passageiros</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">Km retirado × IPK da linha. Para linhas sem dado de catracadas, usa-se o IPK médio do dia. Valores indicativos.</p></article>'+
- '<article class="glass card"><div class="lbl">Pendências</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">Simulação de um carro da 904, ainda sem carro definido, fora do total. Domingo inclui a linha 102 ('+f(131.88)+' km/dia), ausente na soma do RESUMO.</p></article>'+
- '<article class="glass card"><div class="lbl">Intervalo entre ônibus</div><p class="d" style="color:#fff;font-size:27px;line-height:1.4">Calculado apenas para as linhas com tabela comparável; as demais não têm base de comparação.</p></article>';
+ '<article class="glass card"><div class="lbl">Fonte</div><p class="d">Redução por linha conforme o arquivo RESUMO, acrescida das retiradas posteriores: linhas 107 e 512, carro 2 da 109, carro 1 da 121 e carro 2 da 306.</p></article>'+
+ '<article class="glass card"><div class="lbl">Valores estimados (≈)</div><p class="d">Linhas 413/419 e 414/430 estimadas pelos ciclos da tabela proposta. Linhas 102/302 pelo saldo informado no arquivo de proposta.</p></article>'+
+ '<article class="glass card"><div class="lbl">Simulações</div><p class="d">Motoristas: horas de direção retiradas, sem escala real. Passageiros: km retirado × IPK da linha. Ambas indicativas.</p></article>'+
+ '<article class="glass card"><div class="lbl">Pendências</div><p class="d">Carro da 904 ainda sem definição, fora do total. Domingo inclui a linha 102 ('+f(131.88)+' km/dia), ausente na soma do RESUMO.</p></article>';
 
 $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
 $("fechoLista").innerHTML='<li><b>'+f(tU)+' km</b> a menos por dia útil, em '+UTIL.length+' linhas.</li><li><b>'+f(vRet,0)+' viagens</b> são retiradas em dia útil.</li><li>A rede útil passa de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li><li>Sábados e domingos respondem por <b>'+f(mS+mD,0)+' km</b> no mês.</li>';
