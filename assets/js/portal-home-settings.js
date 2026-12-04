@@ -292,6 +292,9 @@
     var button = document.createElement('button'); button.type = 'button'; button.className = 'home-nav-btn'; button.setAttribute('aria-haspopup', 'dialog');
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-.6 2.3-2 .9-2-.7L2.5 9l1.6 1.7v2.6L2.5 15l1.9 3.5 2-.7 2 .9L9 21h6l.6-2.3 2-.9 2 .7 1.9-3.5-1.6-1.7v-2.6L21.5 9l-1.9-3.5-2 .7-2-.9L15 3Z"/><circle cx="12" cy="12" r="3"/></svg>Ajustes';
     button.addEventListener('click', open); document.querySelector('.home-nav')?.appendChild(button);
+    var mural = document.createElement('a'); mural.className = 'home-nav-btn home-mural-btn'; mural.href = 'https://isanti.tailbd45ad.ts.net/ciop/mural/entrar'; mural.target = '_blank'; mural.rel = 'noopener';
+    mural.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10"/><path d="M7 13h6"/></svg>Mural';
+    document.querySelector('.home-nav')?.appendChild(mural);
     var personalize = document.createElement('button'); personalize.type = 'button'; personalize.className = 'home-personalize'; personalize.textContent = 'Personalizar'; personalize.addEventListener('click', open);
     document.querySelector('.home-quick-head')?.appendChild(personalize);
     refresh();
