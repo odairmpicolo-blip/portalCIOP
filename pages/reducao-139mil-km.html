@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redução da frota | TCGL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;560;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b1a;--ink:#f3f7ff;--muted:#a9bbd6;--faint:#6f86a8;--line:rgba(130,190,255,.18);--cyan:#3de1ff;--orange:#ff7a3c;--green:#2ee6a6;--glass:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02))}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#02060f;overflow:hidden;color:var(--ink);font-family:Outfit,system-ui,sans-serif}
+.slide{display:none;position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;background:radial-gradient(1200px 700px at 8% -10%,rgba(29,109,255,.38),transparent 60%),radial-gradient(900px 600px at 100% 110%,rgba(255,90,40,.30),transparent 62%),var(--bg)}
+.slide.on{display:block}
+.slide:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(61,225,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(61,225,255,.05) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 30% 20%,#000,transparent 75%);mask-image:radial-gradient(ellipse at 30% 20%,#000,transparent 75%)}
+.pad{position:absolute;inset:0;padding:76px 96px 70px}
+.topbar{position:absolute;left:96px;right:96px;top:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--orange),var(--green));border-radius:0 0 4px 4px}
+.eye{font:800 20px Sora,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--cyan)}
+h2{font:800 84px/1 Sora,sans-serif;letter-spacing:-.025em;margin-top:14px}
+h2 em,h1 em{font-style:normal;color:var(--orange)}
+.sub{font-size:30px;color:var(--muted);margin-top:16px;max-width:1300px;line-height:1.35}
+.num{font-variant-numeric:tabular-nums}
+.foot{position:absolute;left:96px;right:96px;bottom:34px;display:flex;justify-content:space-between;font-size:18px;color:var(--faint);letter-spacing:.06em}
+.glass{border:1px solid var(--line);border-radius:28px;background:var(--glass);padding:34px 38px}
+/* capa */
+.cover .pad{display:flex;flex-direction:column;justify-content:center}
+.cover h1{font:800 150px/.95 Sora,sans-serif;letter-spacing:-.035em;margin:22px 0 10px}
+.cover .big{font:800 124px/1 Sora,sans-serif;color:var(--green);letter-spacing:-.03em;margin-top:26px;text-shadow:0 0 60px rgba(46,230,166,.35)}
+.cover .big small{font:560 38px Outfit;color:var(--muted);letter-spacing:0;margin-left:18px}
+.chips{display:flex;gap:18px;margin-top:46px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:14px 26px;font-size:24px;color:var(--muted);background:rgba(255,255,255,.04)}
+.chip b{color:#fff;font:800 26px Sora;margin-right:8px}
+.brandtag{position:absolute;right:96px;top:70px;display:flex;align-items:center;gap:14px}
+.mark{width:60px;height:60px;border-radius:16px;background:#fff;color:#0a2a5e;display:grid;place-items:center;font:800 19px Sora;box-shadow:0 0 0 1px rgba(61,225,255,.5),0 0 30px rgba(61,225,255,.4)}
+.brandtag span{font:700 22px Sora;letter-spacing:.14em}
+/* corte */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
+.card .lbl{font:800 19px Sora;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.card .v{font:800 84px/1.05 Sora;margin-top:14px;letter-spacing:-.02em}
+.card .v small{font:560 30px Outfit;color:var(--muted);margin-left:10px;letter-spacing:0}
+.card .d{font-size:24px;color:var(--muted);margin-top:12px}
+.c1 .v{color:var(--orange)}.c2 .v{color:var(--cyan)}.c3 .v{color:var(--green)}
+.hero{display:flex;align-items:baseline;gap:22px;margin-top:30px}
+.hero .n{font:800 190px/1 Sora;letter-spacing:-.04em;background:linear-gradient(90deg,#fff,#ffd2bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .u{font:700 52px Sora;color:var(--orange)}
+.stack{display:flex;height:26px;border-radius:99px;overflow:hidden;margin-top:40px;background:rgba(255,255,255,.07)}
+.stack i{display:block}
+.legend{display:flex;gap:34px;margin-top:16px;font-size:22px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:10px}
+.note{font-size:26px;color:var(--muted);margin-top:30px;max-width:1500px;line-height:1.4}
+.note b{color:#fff}
+/* regras */
+.deck{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:54px}
+.deck article{min-height:520px;position:relative;overflow:hidden}
+.deck .idx{font:800 120px/1 Sora;color:rgba(61,225,255,.16);position:absolute;right:30px;top:14px}
+.deck h3{font:800 46px Sora;margin-top:26px}
+.deck p{font-size:27px;line-height:1.4;color:var(--muted);margin-top:18px}
+.deck .ex{margin-top:26px;font:700 24px Sora;color:var(--orange);letter-spacing:.02em}
+.deck .big{font:800 96px/1 Sora;margin-top:30px;color:#fff}
+.deck .big small{font:560 28px Outfit;color:var(--muted);margin-left:10px}
+/* barras */
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:0 70px;margin-top:22px}
+.brow{display:grid;grid-template-columns:50px 130px 1fr 150px;gap:14px;align-items:center;height:50px;border-bottom:1px solid rgba(130,190,255,.1)}
+.brow .rk{font:700 19px Sora;color:var(--faint)}
+.brow .nm{font:800 27px Sora}
+.brow .tr{height:18px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.brow .tr i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+.brow .kv{text-align:right;font:800 27px Outfit}
+.brow .kv span{font:560 18px Outfit;color:var(--faint);margin-left:4px}
+.brow .est{font:700 15px Outfit;color:var(--orange);letter-spacing:.08em;margin-left:6px;vertical-align:middle}
+.bu .tr i{background:linear-gradient(90deg,#ff6a2c,#ffb02c)}
+.bs .tr i{background:linear-gradient(90deg,#1d6dff,#3de1ff)}
+.bd .tr i{background:linear-gradient(90deg,#14a67a,#2ee6a6)}
+@keyframes grow{from{transform:scaleX(0)}}
+/* quadro */
+.tbls{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;margin-top:26px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:800 17px Sora;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);text-align:right;padding:0 10px 12px;border-bottom:2px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{font-size:24px;text-align:right;padding:6px 10px;border-bottom:1px solid rgba(130,190,255,.1);color:var(--muted)}
+td:first-child{font:800 27px Sora;color:#fff}
+td.k{color:var(--orange);font-weight:800}
+td .pc{display:inline-block;min-width:68px;padding:2px 10px;border-radius:99px;background:rgba(255,122,60,.14);color:#ffb08a;font:700 20px Outfit}
+tr.est td:first-child:after{content:" ≈";color:var(--orange)}
+tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weight:800;font-size:27px}
+.fine{font-size:19px;color:var(--faint);margin-top:12px;max-width:1500px}
+/* sab dom */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:20px}
+.two h3{font:800 28px Sora;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.two h3 small{font:560 22px Outfit;color:var(--muted)}
+.two .brow{grid-template-columns:96px 1fr 138px;height:35px}.two .brow .tr{height:13px}
+.two .brow .nm{font-size:21px}.two .brow .kv{font-size:21px}
+/* fecho */
+.close .pad{display:flex;flex-direction:column;justify-content:center}
+.close h2{font-size:64px}
+.close .hero2{font:800 200px/1 Sora;letter-spacing:-.04em;color:var(--green);margin-top:26px;text-shadow:0 0 70px rgba(46,230,166,.3)}
+.close .hero2 em{font:600 52px Outfit;letter-spacing:0;color:var(--muted);margin-left:26px}
+.close ul{margin-top:34px;list-style:none;font-size:32px;color:var(--muted);line-height:1.7}
+.close li:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--orange);margin-right:18px}
+.close li b{color:#fff}
+.nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(5,11,26,.8);border:1px solid var(--line);border-radius:999px;padding:6px 10px;z-index:9;backdrop-filter:blur(8px)}
+.nav button{width:36px;height:36px;border-radius:50%;border:1px solid rgba(61,225,255,.45);background:rgba(61,225,255,.12);color:#fff;font:700 18px Outfit;cursor:pointer}
+.nav span{font:800 14px Outfit;letter-spacing:.1em;color:var(--cyan);min-width:64px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="slide cover on"><div class="pad">
+  <div class="brandtag"><div class="mark">TCGL</div><span>PLANEJAMENTO</span></div>
+  <div class="eye">Proposta de redução · Dezembro 2026</div>
+  <h1>Redução<br><em>da frota.</em></h1>
+  <div class="big num" id="capaTotal"></div>
+  <div class="chips" id="capaChips"></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">O corte</div>
+  <div class="hero"><span class="n num" id="heroDia"></span><span class="u">km por dia útil</span></div>
+  <p class="sub" id="ponte"></p>
+  <div class="cols3" id="cardsMes"></div>
+  <div class="stack" id="stack"></div>
+  <div class="legend" id="legend"></div>
+  <div class="foot"><span>Redução de km · Base RESUMO útil, sábado e domingo</span><span>02</span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">A leitura</div>
+  <h2>Três formas de reduzir</h2>
+  <div class="deck" id="regras"></div>
+  <div class="foot"><span>Redução de km · Dia útil</span><span>03</span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Onde concentra</div>
+  <h2>O quilômetro por linha</h2>
+  <p class="sub" id="topSub"></p>
+  <div class="bars bu" id="barsUtil"></div>
+  <div class="foot"><span>Redução de km · Dia útil · km por dia</span><span>04</span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">O quadro</div>
+  <h2>As <span id="nlin"></span> linhas</h2>
+  <div class="tbls" id="quadro"></div>
+  <p class="fine">≈ valor estimado (sem tabela original). 107 e 512: linha retirada. 109, 121 e 306: carro retirado. Viagens retiradas: contagem das viagens em vermelho no RESUMO.</p>
+  <div class="foot"><span>Redução de km · Dia útil</span><span>05</span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Fim de semana</div>
+  <h2>Sábados e <em>domingos</em></h2>
+  <div class="two">
+    <div class="bs"><h3><span id="tSab"></span><small id="tSabM"></small></h3><div id="barsSab"></div></div>
+    <div class="bd"><h3><span id="tDom"></span><small id="tDomM"></small></h3><div id="barsDom"></div></div>
+  </div>
+  <div class="foot"><span>Redução de km · km por dia</span><span>06</span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">A conta</div>
+  <h2>Premissas e pendências</h2>
+  <div class="cols3" id="premissas" style="grid-template-columns:repeat(2,1fr)"></div>
+  <div class="foot"><span>Redução de km</span><span>07</span></div>
+</div></section>
+
+<section class="slide close"><div class="pad">
+  <div class="eye">Para a diretoria</div>
+  <h2>Redução mensal de</h2>
+  <div class="hero2 num" id="fecho"></div>
+  <ul id="fechoLista"></ul>
+</div></section>
+
+<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 08</span><button id="next" aria-label="Seguinte">›</button></div>
+
+<script>
+/* Linha, viagens hoje, viagens retiradas, km hoje, km retirado/dia, tag, estimado */
+var UTIL=[
+["101",78,7,647.7,58.32],["106",162,14,1370.6,116.16],["107",77,77,553.43,553.43,"Linha retirada"],["110/111",173,22,1682.5,207.15],
+["112",108,14,922.1,116.98],["113",162,27,1694.7,277.85],["303",73,9,900.5,112.25],["306",70,25,449.6,159.09,"Carro 2"],
+["311",158,12,1422.1,107.70],["351",68,10,224.5,33.50],["404",99,20,663.6,132.44],["405",115,11,1171.5,107.31],
+["420",126,29,1167.1,284.49],["501",160,15,1054.8,108.29],["800",45,13,657.5,197.28],["802",44,12,509.1,141.35],
+["803",137,15,1619.8,190.11],["806",35,13,520.0,194.73],["900",55,30,772.0,427.55],["913",41,16,634.5,229.65],
+["109",147,76,450.7,232.10,"Carro 2"],["121",50,21,733.2,308.04,"Carro 1"],["512",23,23,90.1,90.05,"Linha retirada"],
+["102/302",185,19,915.3,193.95],["413/419",168,24,743.2,102.53,"","est"],["414/430",213,29,1030.0,98.68,"","est"]
+];
+var SAB=[["102",80.65],["104",94.86],["107",433.78],["112",109.19],["113",146.78],["301",30.39],["302",45.07],["303",112.25],["310",221.24],["400",25.38],["402",33.76],["420",165.44],["426",31.63],["800",63.13],["803",708.74],["804",429.33],["806",710.95],["900",928.52],["913",632.06]];
+var DOM=[["102",131.88],["104",148.69],["107",339.69],["301",91.16],["302",156.62],["303",364.81],["400",53.44],["402",47.26],["413",119.27],["417/425",177.48],["420",394.85],["423",138.99],["426",56.61],["803",586.07],["900",688.14]];
+var D={util:22,sab:4,dom:4},KM_ANTES=54699.94;
+function sum(a,i){return a.reduce(function(s,r){return s+r[i]},0)}
+function f(n,d){d=d==null?2:d;return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+var tU=sum(UTIL,4),tS=sum(SAB,1),tD=sum(DOM,1);
+var mU=tU*D.util,mS=tS*D.sab,mD=tD*D.dom,mT=mU+mS+mD;
+var vHoje=sum(UTIL,1),vRet=sum(UTIL,2);
+var $=function(id){return document.getElementById(id)};
+
+$("capaTotal").innerHTML=f(mT,0)+"<small>km a menos por mês</small>";
+$("capaChips").innerHTML='<div class="chip"><b>'+UTIL.length+'</b>linhas em dia útil</div><div class="chip"><b>'+f(tU,0)+'</b>km por dia útil</div><div class="chip"><b>'+D.util+' · '+D.sab+' · '+D.dom+'</b>úteis · sáb · dom</div>';
+
+$("heroDia").textContent=f(tU);
+$("ponte").innerHTML="De <b>"+f(vHoje,0)+"</b> viagens no dia útil, <b>"+f(vRet,0)+"</b> deixam de sair ("+f(vRet/vHoje*100,1)+"%). A rede cai de "+f(KM_ANTES,0)+" para "+f(KM_ANTES-tU,0)+" km ("+f(tU/KM_ANTES*100,1)+"%).";
+$("ponte").querySelectorAll("b").forEach(function(b){b.style.color="#fff"});
+$("cardsMes").innerHTML=
+ '<article class="glass card c1"><div class="lbl">Dias úteis</div><div class="v num">'+f(mU,0)+'<small>km</small></div><div class="d">'+f(tU)+' km × '+D.util+' dias</div></article>'+
+ '<article class="glass card c2"><div class="lbl">Sábados</div><div class="v num">'+f(mS,0)+'<small>km</small></div><div class="d">'+f(tS)+' km × '+D.sab+' sábados</div></article>'+
+ '<article class="glass card c3"><div class="lbl">Domingos</div><div class="v num">'+f(mD,0)+'<small>km</small></div><div class="d">'+f(tD)+' km × '+D.dom+' domingos</div></article>';
+$("stack").innerHTML='<i style="width:'+mU/mT*100+'%;background:var(--orange)"></i><i style="width:'+mS/mT*100+'%;background:var(--cyan)"></i><i style="width:'+mD/mT*100+'%;background:var(--green)"></i>';
+$("legend").innerHTML='<span><i style="background:var(--orange)"></i>Úteis '+f(mU/mT*100,0)+'%</span><span><i style="background:var(--cyan)"></i>Sábados '+f(mS/mT*100,0)+'%</span><span><i style="background:var(--green)"></i>Domingos '+f(mD/mT*100,0)+'%</span><span style="margin-left:auto;color:#fff;font-weight:800">Total no mês: '+f(mT,0)+' km</span>';
+
+var linhasRet=UTIL.filter(function(r){return r[5]=="Linha retirada"}),carros=UTIL.filter(function(r){return r[5]&&r[5].indexOf("Carro")==0});
+var kLin=sum(linhasRet,4),kCar=sum(carros,4),kViag=tU-kLin-kCar;
+$("regras").innerHTML=
+ '<article class="glass"><div class="idx">01</div><h3>Viagens</h3><p>A partida sai da tabela proposta. Entra o km da viagem completa, do cenário TCGL.</p><div class="big num">'+f(kViag,0)+'<small>km por dia</small></div><div class="ex">'+(UTIL.length-linhasRet.length-carros.length)+' linhas</div></article>'+
+ '<article class="glass"><div class="idx">02</div><h3>Carro</h3><p>Um carro inteiro sai da operação, com todas as viagens dele: 109 (carro 2), 121 (carro 1) e 306 (carro 2).</p><div class="big num">'+f(kCar,0)+'<small>km por dia</small></div><div class="ex">'+carros.length+' linhas · '+sum(carros,2)+' viagens</div></article>'+
+ '<article class="glass"><div class="idx">03</div><h3>Linha</h3><p>A linha deixa de operar em dia útil: 107 e 512.</p><div class="big num">'+f(kLin,0)+'<small>km por dia</small></div><div class="ex">'+linhasRet.length+' linhas · '+sum(linhasRet,2)+' viagens</div></article>';
+
+function barras(list,max,fmtTag){
+  return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1])+'<span>km</span>'+(r[2]?'<span class="est">≈</span>':'')+'</span></div>'}).join("");
+}
+var ranked=UTIL.map(function(r){return [r[0],r[4],r[7]]}).sort(function(a,b){return b[1]-a[1]});
+var top5=ranked.slice(0,5);
+$("topSub").textContent="Cinco linhas respondem por "+f(sum(top5,1)/tU*100,0)+"% do km: "+top5.map(function(r){return r[0]}).join(", ")+".";
+var half=Math.ceil(ranked.length/2),mx=ranked[0][1];
+$("barsUtil").innerHTML='<div>'+barras(ranked.slice(0,half),mx)+'</div><div>'+barras(ranked.slice(half),mx).replace(/<span class="rk">(\d+)<\/span>/g,function(m,n){return '<span class="rk">'+String(+n+half).padStart(2,"0")+'</span>'})+'</div>';
+
+$("nlin").textContent=UTIL.length;
+function tabela(rows,total){
+  return '<table><thead><tr><th>Linha</th><th>Hoje</th><th>Retiradas</th><th>Km hoje</th><th>Km retirado</th><th>%</th></tr></thead><tbody>'+rows.map(function(r){
+    var pc=Math.min(100,r[4]/r[3]*100);
+    return '<tr class="'+(r[7]?"est":"")+'"><td>'+r[0]+'</td><td>'+f(r[1],0)+'</td><td>'+f(r[2],0)+'</td><td>'+f(r[3],0)+'</td><td class="k">'+f(r[4])+'</td><td><span class="pc">'+f(pc,0)+'%</span></td></tr>';
+  }).join("")+(total?'<tr class="tot"><td>Total</td><td>'+f(vHoje,0)+'</td><td>'+f(vRet,0)+'</td><td>'+f(sum(UTIL,3),0)+'</td><td class="k">'+f(tU)+'</td><td><span class="pc">'+f(tU/sum(UTIL,3)*100,0)+'%</span></td></tr>':'')+'</tbody></table>';
+}
+var sorted=UTIL.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
+var h2=Math.ceil(sorted.length/2);
+$("quadro").innerHTML=tabela(sorted.slice(0,h2),false)+tabela(sorted.slice(h2),true);
+
+$("tSab").textContent="Sábados";$("tSabM").textContent="↓ "+f(tS)+" km/dia · "+f(mS,0)+" km no mês";
+$("tDom").textContent="Domingos";$("tDomM").textContent="↓ "+f(tD)+" km/dia · "+f(mD,0)+" km no mês";
+var sS=SAB.slice().sort(function(a,b){return b[1]-a[1]}),sD=DOM.slice().sort(function(a,b){return b[1]-a[1]});
+$("barsSab").innerHTML=barras(sS,sS[0][1]).replace(/<span class="rk">\d+<\/span>/g,"");
+$("barsDom").innerHTML=barras(sD,sS[0][1]).replace(/<span class="rk">\d+<\/span>/g,"");
+
+$("premissas").innerHTML=
+ '<article class="glass card"><div class="lbl">Fonte dos números</div><p class="d" style="color:#fff;font-size:28px;line-height:1.45">Redução por linha do arquivo RESUMO (viagens em vermelho) para útil, sábado e domingo, mais as retiradas pedidas depois: linha 107, linha 512, carro 2 da 109, carro 1 da 121 e carro 2 da 306.</p></article>'+
+ '<article class="glass card"><div class="lbl">Estimados (≈)</div><p class="d" style="color:#fff;font-size:28px;line-height:1.45">413/419 e 414/430: ciclos da tabela proposta × km médio por ciclo, sem tabela original. 102/302: saldo informado no arquivo de proposta.</p></article>'+
+ '<article class="glass card"><div class="lbl">Dias do mês</div><p class="d" style="color:#fff;font-size:28px;line-height:1.45">'+D.util+' dias úteis, '+D.sab+' sábados e '+D.dom+' domingos, como no RESUMO. Só o km produtivo entra; o km ocioso não foi reduzido.</p></article>'+
+ '<article class="glass card"><div class="lbl">Pendências</div><p class="d" style="color:#fff;font-size:28px;line-height:1.45">Simulação de um carro da 904 ainda sem carro definido, fora do total. No domingo entrou a linha 102 ('+f(131.88)+' km/dia), que a soma do RESUMO deixa de fora.</p></article>';
+
+$("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
+$("fechoLista").innerHTML='<li><b>'+f(tU)+' km</b> por dia útil, em '+UTIL.length+' linhas.</li><li><b>'+f(vRet,0)+' viagens</b> deixam de sair em dia útil.</li><li>A rede útil cai de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li><li>Sábados e domingos somam <b>'+f(mS+mD,0)+' km</b> no mês.</li>';
+
+var slides=[].slice.call(document.querySelectorAll(".slide")),cur=0;
+function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);document.documentElement.style.setProperty("--s",s)}
+function go(i){cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach(function(e,k){e.classList.toggle("on",k===cur)});$("ctr").textContent=String(cur+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")}
+addEventListener("resize",fit);fit();
+$("prev").onclick=function(){go(cur-1)};$("next").onclick=function(){go(cur+1)};
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" ")go(cur+1);
+  else if(e.key==="ArrowLeft"||e.key==="PageUp")go(cur-1);
+  else if(e.key==="f"||e.key==="F"){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(x){}}
+});
+go(0);
+</script>
+</body>
+</html>
