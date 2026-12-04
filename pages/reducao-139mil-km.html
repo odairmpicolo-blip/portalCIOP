@@ -181,6 +181,21 @@ th{font-size:19px}td{font-size:26px;padding:5px 10px}td:first-child{font-size:28
 footer.portal-site-footer,.portal-site-footer,.ciop-session,.portal-loading-overlay{display:none!important}
 html body.kiosk,html.dk-dark body.kiosk,html.dk-light body.kiosk{background:#02060f!important;color:var(--tc-ink)!important}
 .cover .big,.close .hero2,.hero .n{animation:none!important;filter:none!important}
+
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:26px}
+.card.sm{padding:26px 32px}.card.sm .v{font-size:76px;margin-top:8px;white-space:nowrap}.card.sm .v small{font-size:24px}.card.sm .lbl{font-size:20px}.card.sm .d{font-size:23px;margin-top:6px}
+.c4 .v{color:#fff}
+.simrow{display:grid;grid-template-columns:600px 1fr;gap:34px;margin-top:26px;align-items:start}
+.ctl{padding:28px 34px}.ctl-t,.mb-t{font:800 20px Sora;letter-spacing:.18em;text-transform:uppercase;color:var(--tc-muted);margin-bottom:12px}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-top:16px;font-size:24px;color:var(--tc-muted)}
+.ctl label b{font:800 26px Sora;color:#fff}.ctl label input{grid-column:1/3;width:100%;accent-color:#ff7a3c;height:28px}
+.ctl-n{font-size:19px;color:var(--tc-faint);margin-top:18px;line-height:1.4}
+.mbars .row,.pcols .row .nm{font-size:21px;white-space:nowrap}.pcols .row{display:grid;grid-template-columns:96px 1fr 120px;gap:12px;align-items:center;height:41px;border-bottom:1px solid rgba(130,190,255,.1)}
+.row .nm{font:800 23px Sora}.row .tr{height:14px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}.row .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff6a2c,#ffb02c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.row .kv{text-align:right;font:800 23px Outfit}.row .kv span{font:560 16px Outfit;color:var(--tc-faint);margin-left:4px}
+.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:26px}
+.pcols .row{grid-template-columns:120px 1fr 100px}
+.pcols .bs i{background:linear-gradient(90deg,#1d6dff,#3de1ff)}.pcols .bd i{background:linear-gradient(90deg,#14a67a,#2ee6a6)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso .progress{visibility:hidden}
 </style>
@@ -270,6 +285,33 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Simulação · motoristas</div>
+  <h2 style="font-size:70px">Motoristas <em>dispensados</em></h2>
+  <p class="sub" style="font-size:28px;margin-top:10px">Estimativa pelas horas de direção retiradas. Ajuste as premissas abaixo e os números se atualizam.</p>
+  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dias úteis</div><div class="v num" id="mU">0</div><div class="d" id="mUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábados</div><div class="v num" id="mS">0</div><div class="d" id="mSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingos</div><div class="v num" id="mD">0</div><div class="d" id="mDd"></div></div><div class="glass card sm c4"><div class="lbl">Quadro estimado</div><div class="v num" id="mQ">0</div><div class="d" id="mQd"></div></div></div>
+  <div class="simrow">
+    <div class="glass ctl">
+      <div class="ctl-t">Premissas</div>
+      <label><span>Velocidade média</span><b id="vVel"></b><input type="range" id="rVel" min="14" max="26" step="0.5" value="20"></label>
+      <label><span>Jornada de direção</span><b id="vJor"></b><input type="range" id="rJor" min="5" max="7.3" step="0.1" value="6"></label>
+      <label><span>Fator de rodízio e folgas</span><b id="vFat"></b><input type="range" id="rFat" min="1" max="1.5" step="0.01" value="1.2"></label>
+      <p class="ctl-n">Horas de direção = km retirado ÷ velocidade. Motoristas = horas ÷ jornada. O quadro soma o fator de folgas, férias e reserva sobre o dia útil.</p>
+    </div>
+    <div class="mbars"><div class="mb-t">Dia útil · motoristas por linha</div><div id="mBars"></div></div>
+  </div>
+  <div class="foot"><span>Simulação: sem escala real de jornadas</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Simulação · passageiros</div>
+  <h2 style="font-size:70px">Passageiros <em>afetados</em></h2>
+  <p class="sub" style="font-size:28px;margin-top:10px">Km retirado × IPK de cada linha, com as catracadas do portal.</p>
+  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dias úteis</div><div class="v num" id="pU">0</div><div class="d" id="pUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábados</div><div class="v num" id="pS">0</div><div class="d" id="pSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingos</div><div class="v num" id="pD">0</div><div class="d" id="pDd"></div></div><div class="glass card sm c4"><div class="lbl">No mês</div><div class="v num" id="pM">0</div><div class="d" id="pMd"></div></div></div>
+  <div class="pcols"><div><div class="mb-t">Dia útil</div><div id="pBU"></div></div><div><div class="mb-t">Sábado</div><div id="pBS"></div></div><div><div class="mb-t">Domingo</div><div id="pBD"></div></div></div>
+  <div class="foot"><span>≈ IPK médio do dia, linha sem dado de catracadas</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">A conta</div>
   <h2>Premissas e pendências</h2>
   <div class="cols3" id="premissas" style="grid-template-columns:repeat(2,1fr)"></div>
@@ -286,7 +328,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <div class="progress" id="prog"></div>
-<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 11</span><button id="next" aria-label="Seguinte">›</button></div>
+<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 13</span><button id="next" aria-label="Seguinte">›</button></div>
 
 <script>
 /* Linha, viagens hoje, viagens retiradas, km hoje, km retirado/dia, tag, estimado */
@@ -359,7 +401,7 @@ $("premissas").innerHTML=
  '<article class="glass card"><div class="lbl">Fonte dos números</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">Redução por linha do arquivo RESUMO (viagens em vermelho) para útil, sábado e domingo, mais as retiradas pedidas depois: linha 107, linha 512, carro 2 da 109, carro 1 da 121 e carro 2 da 306.</p></article>'+
  '<article class="glass card"><div class="lbl">Estimados (≈)</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">413/419 e 414/430: ciclos da tabela proposta × km médio por ciclo, sem tabela original. 102/302: saldo informado no arquivo de proposta.</p></article>'+
  '<article class="glass card"><div class="lbl">Dias do mês</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">'+D.util+' dias úteis, '+D.sab+' sábados e '+D.dom+' domingos, como no RESUMO. Só o km produtivo entra; o km ocioso não foi reduzido.</p></article>'+
- '<article class="glass card"><div class="lbl">Pendências</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">Simulação de um carro da 904 ainda sem carro definido, fora do total. No domingo entrou a linha 102 ('+f(131.88)+' km/dia), que a soma do RESUMO deixa de fora. Intervalo entre ônibus calculado só para 9 linhas; as demais não têm tabela comparável.</p></article>';
+ '<article class="glass card"><div class="lbl">Pendências</div><p class="d" style="color:#fff;font-size:33px;line-height:1.45">Simulação de um carro da 904 ainda sem carro definido, fora do total. No domingo entrou a linha 102 ('+f(131.88)+' km/dia), que a soma do RESUMO deixa de fora. Intervalo entre ônibus calculado só para 9 linhas; as demais não têm tabela comparável. Motoristas: estimativa por horas de direção (km ÷ velocidade ÷ jornada), sem escala real. Passageiros: km retirado × IPK da linha (≈ = IPK médio do dia), indicativo.</p></article>';
 
 $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
 $("fechoLista").innerHTML='<li><b>'+f(tU)+' km</b> por dia útil, em '+UTIL.length+' linhas.</li><li><b>'+f(vRet,0)+' viagens</b> deixam de sair em dia útil.</li><li>A rede útil cai de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li><li>Sábados e domingos somam <b>'+f(mS+mD,0)+' km</b> no mês.</li>';
@@ -403,6 +445,44 @@ var FQ={"Sáb":[{"l":"102","p":"Após as 14h","va":85,"vn":67,"fa":20,"fn":40,"f
     $(id).innerHTML=h;
   }
   render(FQ["Sáb"],"fqSab",100);render(FQ["Dom"],"fqDom",100);
+})();
+
+
+var IPK={u:{"351":.61,"101":.21,"802":.63,"404":.59,"806":.48,"112":1.07,"900":.16,"420":.48,"405":.54,"107":.38,"913":.46,"501":1.56,"306":1.21,"800":.59,"311":2.33,"110":1.13,"113":.91,"803":1.59},
+ s:{"102":.65,"104":.63,"107":.50,"112":.81,"113":2.02,"301":.60,"302":1.41,"303":.22,"310":.34,"400":1.09,"420":1.04,"800":.32,"803":1.16,"804":.27,"806":.57,"900":.38,"913":.44},
+ d:{"102":.70,"104":.51,"107":.26,"301":.49,"302":.55,"303":.26,"413":.59,"420":.55,"423":1.21,"426":1.65,"803":.40,"900":.25}};
+var IPKAVG={u:.80,s:.66,d:.52};
+var PAXBASE={s:26378,d:9981};
+(function(){
+  var U=UTIL.map(function(r){return[r[0],r[4]]});
+  function ip(dia,cod){var k=cod==="110/111"?"110":cod;var v=IPK[dia][k];return v!=null?{v:v,ap:false}:{v:IPKAVG[dia],ap:true}}
+  function sim(){
+    var vel=+$("rVel").value,jor=+$("rJor").value,fat=+$("rFat").value;
+    $("vVel").textContent=f(vel,1)+" km/h";$("vJor").textContent=f(jor,1)+" h";$("vFat").textContent="×"+f(fat,2);
+    var tot={u:0,s:0,d:0},hor={u:0,s:0,d:0},km={u:0,s:0,d:0};
+    [["u",U],["s",SAB],["d",DOM]].forEach(function(a){a[1].forEach(function(r){km[a[0]]+=r[1];})});
+    ["u","s","d"].forEach(function(k){hor[k]=km[k]/vel;tot[k]=hor[k]/jor});
+    var quadro=tot.u*fat;
+    function set(id,v,u,d){$(id).innerHTML=v+(u?"<small>"+u+"</small>":"");$(id+"d").textContent=d}
+    set("mU",f(tot.u,0),"mot.",f(hor.u,0)+" h de direção por dia");
+    set("mS",f(tot.s,0),"mot.",f(hor.s,0)+" h de direção por dia");
+    set("mD",f(tot.d,0),"mot.",f(hor.d,0)+" h de direção por dia");
+    set("mQ",f(quadro,0),"mot.","útil × rodízio e folgas");
+    var rows=U.map(function(r){return[r[0],r[1]/vel/jor]}).sort(function(a,b){return b[1]-a[1]}).slice(0,10),mx=rows[0][1];
+    $("mBars").innerHTML=rows.map(function(r){return '<div class="row"><span class="nm">'+r[0]+'</span><div class="tr"><i style="width:'+(r[1]/mx*100)+'%"></i></div><div class="kv">'+f(r[1],1)+'<span>mot.</span></div></div>'}).join("");
+  }
+  ["rVel","rJor","rFat"].forEach(function(id){$(id).addEventListener("input",sim)});sim();
+  // passageiros
+  function pax(dia,list){var t=0,out=[];list.forEach(function(r){var q=ip(dia,r[0]),p=r[1]*q.v;t+=p;out.push([r[0],p,q.ap])});out.sort(function(a,b){return b[1]-a[1]});return{t:t,rows:out}}
+  var pu=pax("u",U),ps=pax("s",SAB),pd=pax("d",DOM),mes=pu.t*D.util+ps.t*D.sab+pd.t*D.dom;
+  function sp(id,v,d){$(id).innerHTML=f(v,0)+"<small>pass./dia</small>";$(id+"d").textContent=d}
+  sp("pU",pu.t,f(pu.t/12296*100,1)+"% dos "+f(12296,0)+" do entrepico");
+  sp("pS",ps.t,f(ps.t/PAXBASE.s*100,1)+"% dos "+f(PAXBASE.s,0)+" do dia");
+  sp("pD",pd.t,f(pd.t/PAXBASE.d*100,1)+"% dos "+f(PAXBASE.d,0)+" do dia");
+  $("pM").innerHTML=f(mes,0)+"<small>pass.</small>";$("pMd").textContent=D.util+" úteis, "+D.sab+" sáb., "+D.dom+" dom.";
+  function bars(id,o,cls){var mx=o.rows[0][1];$(id).innerHTML=o.rows.slice(0,9).map(function(r){return '<div class="row '+cls+'"><span class="nm">'+r[0]+(r[2]?"<sup>≈</sup>":"")+'</span><div class="tr"><i style="width:'+(r[1]/mx*100)+'%"></i></div><div class="kv">'+f(r[1],0)+'<span>pass.</span></div></div>'}).join("")}
+  bars("pBU",pu,"bu");bars("pBS",ps,"bs");bars("pBD",pd,"bd");
+  var pw=document.querySelector("#pBS").parentNode;
 })();
 
 var slides=[].slice.call(document.querySelectorAll(".slide")),cur=0;
