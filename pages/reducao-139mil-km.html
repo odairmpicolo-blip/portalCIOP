@@ -133,6 +133,7 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 .axis div{position:relative;height:20px}.axis span{position:absolute;transform:translateX(-50%)}
 .key{display:flex;gap:30px;font-size:21px;color:var(--muted);margin-top:10px}
 .key i{display:inline-block;width:5px;height:20px;border-radius:3px;margin-right:10px;vertical-align:-4px}
+.wk .hwr{grid-template-columns:100px 1fr 150px;height:74px}.wk .hwv{font-size:24px;gap:8px}.wk .hwv s{font-size:20px}.wk .hwv small{font-size:16px}.wk .tl .t{width:3px}.wk .ext{font:700 20px Outfit;color:var(--orange);letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -200,6 +201,18 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Tempo de espera · fim de semana</div>
+  <h2 style="font-size:70px">Sábados e domingos: <em>intervalo</em></h2>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre saídas ao longo do dia. Linhas extintas deixam de ter saída.</p>
+  <div class="two wk">
+    <div><h3><span>Sábados</span></h3><div id="wkSab"></div></div>
+    <div><h3><span>Domingos</span></h3><div id="wkDom"></div></div>
+  </div>
+  <div class="key"><span><i style="background:var(--cyan)"></i>Saída mantida</span><span><i style="background:var(--orange)"></i>Saída retirada</span><span><i style="background:var(--green)"></i>Saída com horário novo</span></div>
+  <div class="foot"><span>Indicativo: só linhas com tabela comparável</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">A conta</div>
   <h2>Premissas e pendências</h2>
   <div class="cols3" id="premissas" style="grid-template-columns:repeat(2,1fr)"></div>
@@ -214,7 +227,7 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 </div></section>
 
 <div class="progress" id="prog"></div>
-<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 09</span><button id="next" aria-label="Seguinte">›</button></div>
+<div class="nav"><button id="prev" aria-label="Anterior">‹</button><span id="ctr">01 / 10</span><button id="next" aria-label="Seguinte">›</button></div>
 
 <script>
 /* Linha, viagens hoje, viagens retiradas, km hoje, km retirado/dia, tag, estimado */
@@ -312,6 +325,28 @@ var HW={"109":{"a":[345,360,375,390,405,420,435,450,465,480,495,510,525,540,555,
   var ax="";[6,9,12,15,18,21].forEach(function(h){ax+='<span style="left:'+pos(h*60)+'%">'+String(h).padStart(2,"0")+'h</span>'});
   $("hwAxis").innerHTML=ax;
   $("hwSub").innerHTML="Na maioria das linhas os picos ficam como estão e a espera aumenta no <b style=\"color:#fff\">entrepico</b>. Exceção: a 109, que perde um carro e passa a sair a cada 30 min também nos picos.";
+})();
+
+
+var WK={"sab":[{"k":"420","ext":false,"a":[340,358,362,375,393,397,410,428,432,445,463,467,480,498,502,515,533,537,550,568,572,585,603,607,620,638,642,655,673,677,690,708,712,725,743,747,760,778,782,795,813,817,830,848,852,865,883,887,900,918,922,935,953,957,970,988,992,1005,1023,1027,1040,1058,1062,1075,1093,1097,1110,1128,1132,1145,1163,1167,1180,1198,1202,1215,1233,1237,1250,1268,1272,1285,1303,1307,1320,1338,1342,1355,1362,1373,1375,1377,1390,1408,1412,1425],"b":[340,358,362,375,393,397,410,428,432,445,463,467,480,498,502,515,533,537,550,568,572,585,603,607,620,638,642,655,673,677,690,708,712,725,743,747,760,778,782,795,813,817,830,848,852,865,887,900,918,957,970,988,1027,1040,1058,1097,1110,1128,1167,1180,1198,1237,1250,1268,1307,1320,1338,1362,1375,1377,1390,1408]},{"k":"800","ext":true,"a":[],"b":[]},{"k":"804","ext":true,"a":[360,385,392,410,417,436,442,461,468,486,493,512,518,537,544,562,569,594,613,638,667,675,694,702,720,729,747,755,774,782,800,809,827,835,854,900,927,935,954,962,980,989,1007,1015,1034,1042,1060,1069,1087,1095,1114,1122,1149,1167,1194],"b":[]},{"k":"806","ext":true,"a":[],"b":[]},{"k":"900","ext":true,"a":[372,540,566,592,618,644,670,696,722,748,774,800,826,852,878,904,930,956,982,1008,1034,1060,1086,1112,1138,1164,1190,1216,1242,1268,1294,1320,1362,1382],"b":[]},{"k":"913","ext":true,"a":[399,425,439,459,479,499,522,539,552,585,599,618,651,684,717,750,783,816,849,882,915,948,981,1014,1047,1080,1113,1146,1179,1212,1245,1277,1310,1340],"b":[]}],"dom":[{"k":"400","ext":false,"a":[326,351,377,402,428,453,479,504,530,555,581,606,632,657,683,708,734,759,785,810,836,861,887,912,938,963,989,1014,1040,1065,1091,1116,1140,1165,1190,1215,1240,1265,1290,1315,1340,1365,1390,1415],"b":[330,351,385,402,436,470,487,521,555,572,606,640,657,691,725,742,776,810,827,861,895,912,946,980,997,1031,1065,1082,1116,1150,1165,1190,1215,1240,1265,1290,1315,1340,1365,1390,1415]},{"k":"420","ext":false,"a":[340,352,372,380,382,402,410,412,432,440,442,462,470,472,492,500,502,522,530,532,552,560,562,582,590,592,612,620,622,642,650,652,672,680,682,702,710,712,732,740,742,762,770,772,792,800,802,822,830,832,852,860,862,882,890,892,912,920,922,942,950,952,972,980,982,1002,1010,1012,1032,1040,1042,1062,1070,1072,1092,1100,1102,1122,1130,1132,1152,1160,1162,1182,1190,1192,1212,1220,1222,1242,1250,1252,1272,1280,1282,1302,1310,1312,1332,1340,1342,1362,1370,1372,1392,1400,1402,1422,1430,1432],"b":[15,340,355,392,405,420,457,470,485,522,535,550,587,600,615,652,665,680,717,730,745,782,795,810,847,860,875,912,925,940,977,990,1005,1042,1055,1070,1107,1120,1135,1172,1185,1200,1237,1250,1265,1302,1315,1330,1367,1380,1395,1432]},{"k":"425","ext":false,"a":[347,382,388,417,423,452,458,487,493,522,528,557,563,592,598,627,633,662,668,697,703,732,738,767,773,802,808,837,843,872,878,907,913,942,948,977,983,1012,1018,1047,1053,1082,1088,1117,1123,1152,1158,1185,1225,1265,1305,1345,1385,1425],"b":[347,388,417,452,458,487,493,522,528,557,563,592,598,627,633,662,668,697,703,732,738,767,773,802,808,837,878,910,950,990,1030,1070,1108,1146,1185,1225,1265,1305,1345,1385,1425]},{"k":"803","ext":true,"a":[693,723,753,783,813,843,873,903,933,963,993,1023,1053,1083,1113,1143,1173,1203,1233,1288,1293,1378],"b":[]},{"k":"900","ext":true,"a":[534,564,594,624,654,684,714,744,774,804,834,864,894,924,954,984,1014,1044,1074,1104,1134,1164,1194,1224,1254,1284],"b":[]}]};
+(function(){
+  var A0=300,A1=1440,W=A1-A0,pos=function(m){return (m-A0)/W*100};
+  function hw(a){return a.length>1?(a[a.length-1]-a[0])/(a.length-1):null}
+  function col(list,id,off){
+    var h="";
+    list.forEach(function(d,ri){
+      var A={},B={},n=0,t="";d.b.forEach(function(m){B[m]=1});d.a.forEach(function(m){A[m]=1});
+      d.a.forEach(function(m){t+='<i class="t '+(B[m]?"k":"r")+'" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
+      d.b.forEach(function(m){if(!A[m])t+='<i class="t n" style="left:'+pos(m)+'%;--i:'+(n++)+'"></i>'});
+      var v;
+      if(d.ext)v='<div class="ext">LINHA EXTINTA</div>';
+      else{var ha=hw(d.a),hb=hw(d.b);v='<div class="hwv"><s>'+f(ha,0)+'</s>→<i>'+f(hb,0)+'</i><small>min</small></div>'}
+      var tl=(d.a.length||d.b.length)?'<div class="tl">'+t+'</div>':'<div class="tl" style="display:grid;place-items:center;font:560 20px Outfit;color:var(--faint)">sem horários na tabela</div>';
+      h+='<div class="hwr" style="--d:'+(ri+off)+'"><span class="nm">'+d.k+'</span>'+tl+v+'</div>';
+    });
+    $(id).innerHTML=h;
+  }
+  col(WK.sab,"wkSab",0);col(WK.dom,"wkDom",2);
 })();
 
 var slides=[].slice.call(document.querySelectorAll(".slide")),cur=0;
