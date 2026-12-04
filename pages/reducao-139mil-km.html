@@ -143,9 +143,12 @@ tr.tot td{border-top:2px solid var(--line);border-bottom:0;color:#fff;font-weigh
 .fr .ex{font:800 18px Sora;letter-spacing:.06em;color:var(--orange)}
 .fr .vg{font:560 19px Outfit;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}.fr .vg b{color:#fff;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso .progress{visibility:hidden}
 </style>
+<script type="module" src="../assets/js/auth.js?v=20261030sess2"></script>
+<script>window.addEventListener("portal:usuario-validado",function(){document.body.classList.remove("aguardando-acesso")});</script>
 </head>
-<body>
+<body class="aguardando-acesso" data-require-perfis="Administrador,Supervisor,Gerência,Gerencia" data-require-usuarios="odair.marin@icloud.com">
 
 <section class="slide cover on"><div class="pad">
   <div class="brandtag"><div class="mark">TCGL</div><span>PLANEJAMENTO</span></div>
