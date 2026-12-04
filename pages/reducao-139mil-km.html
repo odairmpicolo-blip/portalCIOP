@@ -272,31 +272,31 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
-  <div class="eye">Tempo de espera</div>
-  <h2 style="font-size:70px">Intervalo entre <em>ônibus</em></h2>
+  <div class="eye">Tempo de espera · dias úteis</div>
+  <h2 style="font-size:70px">Dias úteis: intervalo <em>entre ônibus</em></h2>
   <p class="sub" id="hwSub" style="font-size:26px;margin-top:10px"></p>
   <div class="hw"><div class="hwh"><span>Linha</span><span>Saídas do dia · 05h às 23h</span><span>Intervalo médio no entrepico</span></div><div id="hwRows"></div>
   <div class="axis"><div></div><div id="hwAxis"></div><div></div></div></div>
   <div class="key"><span><i style="background:var(--tc-cyan)"></i>Saída mantida</span><span><i style="background:var(--tc-orange)"></i>Saída retirada</span><span><i style="background:var(--tc-green)"></i>Saída com horário novo</span><span><i style="background:rgba(61,225,255,.4);width:26px;height:12px"></i>Entrepico 09h–16h</span></div>
-  <div class="foot"><span>Frequência: planilha Proposta Integral · ≈ estimado pelas tabelas</span><span class="pg"></span></div>
+  <div class="foot"><span>Intervalo em minutos · fonte: planilha Proposta Integral · ≈ estimado pelas tabelas</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · sábados</div>
-  <h2 style="font-size:70px">Sábados: <em>frequência</em> antes e depois</h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
+  <h2 style="font-size:70px">Sábados: intervalo <em>entre ônibus</em></h2>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqSab"></div>
-  <div class="key"><span><i style="background:var(--tc-faint)"></i>Frequência hoje</span><span><i style="background:var(--tc-orange)"></i>Frequência proposta</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
-  <div class="foot"><span>Fonte: planilha Proposta Integral (113.551 km)</span><span class="pg"></span></div>
+  <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
+  <div class="foot"><span>Intervalo em minutos · fonte: planilha Proposta Integral (113.551 km)</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · domingos</div>
-  <h2 style="font-size:70px">Domingos: <em>frequência</em> antes e depois</h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo entre ônibus por linha. As linhas 107, 803 e 900 deixam de operar aos domingos; a 425 é suprimida e a 417 assume o atendimento.</p>
+  <h2 style="font-size:70px">Domingos: intervalo <em>entre ônibus</em></h2>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. As linhas 107, 803 e 900 deixam de operar aos domingos; a 425 é suprimida e a 417 assume o atendimento.</p>
   <div class="fq" id="fqDom"></div>
-  <div class="key"><span><i style="background:var(--tc-faint)"></i>Frequência hoje</span><span><i style="background:var(--tc-orange)"></i>Frequência proposta</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
-  <div class="foot"><span>Fonte: planilha Proposta Integral (113.551 km)</span><span class="pg"></span></div>
+  <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
+  <div class="foot"><span>Intervalo em minutos · fonte: planilha Proposta Integral (113.551 km)</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
@@ -457,7 +457,7 @@ var FQ={"Sáb":[{"l":"102","p":"Após as 14h","va":85,"vn":67,"fa":20,"fn":40,"f
       var ext=r.vn===0,none=r.fn==null&&!ext,same=r.fa!=null&&r.fn===r.fa,
           wa=r.fa?Math.min(100,r.fa/mx*100):0,wn=r.fn?Math.min(100,r.fn/mx*100):0,d=n++;
       var bars=(r.fa||r.fn)?'<div class="fb" style="--d:'+d+'"><i class="a" style="width:'+wa+'%"></i>'+(r.fn?'<i class="'+(same?"k":"n")+'" style="width:'+wn+'%"></i>':'')+'</div>':'<div class="fb"></div>';
-      var val=ext?'<div class="ex">LINHA EXTINTA</div>':(r.fa&&r.fn?'<div class="fv'+(same?" ok":"")+'"><s>'+r.fa+'</s>→<i>'+r.fn+'</i><small>min</small></div>':'<div class="fv"><small>sem frequência fixa</small></div>');
+      var val=ext?'<div class="ex">LINHA EXTINTA</div>':(r.fa&&r.fn?'<div class="fv'+(same?" ok":"")+'"><s>'+r.fa+'</s>→<i>'+r.fn+'</i><small>min'+(r.fn-r.fa>=2?' (+'+(r.fn-r.fa)+')':'')+'</small></div>':'<div class="fv"><small>sem intervalo fixo</small></div>');
       h+='<div class="fr" style="--d:'+d+'"><span class="nm">'+r.l+'<small>'+r.p+'</small></span>'+bars+val+'<div class="vg"><b>'+r.vn+'</b> de '+r.va+'<br>viagens</div></div>';
     });h+="</div>"});
     $(id).innerHTML=h;
