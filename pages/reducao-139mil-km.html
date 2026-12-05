@@ -373,7 +373,7 @@ $("capaChips").innerHTML='<div class="chip"><b>'+UTIL.length+'</b>linhas em dia 
   $("capaArcs").innerHTML=h;$("capaLeg").innerHTML=["Dia útil","Sábado","Domingo"].map(function(n,i){return '<i style="background:'+cols[i]+'"></i>'+n+" "+f(v[i]/t*100,0)+"%"}).join("");$("capaMil").textContent=f(t/1000,0)+" mil";})();
 
 $("heroDia").textContent=f(tU,0);
-$("ponte").innerHTML="Hoje o dia útil tem <b>"+f(vHoje,0)+"</b> viagens; a proposta retira <b>"+f(vRet,0)+"</b> ("+f(vRet/vHoje*100,1)+"%). A frota total, hoje com 247 veículos, passa para "+(247-(VEHT[0]-VEHT[1]))+" (−"+(VEHT[0]-VEHT[1])+"). O km diário da rede cai de "+f(KM_ANTES,0)+" para "+f(KM_ANTES-tU,0)+" (−"+f(tU/KM_ANTES*100,1)+"%).";
+$("ponte").innerHTML="Hoje o dia útil tem <b>"+f(vHoje,0)+"</b> viagens; a proposta retira <b>"+f(vRet,0)+"</b> ("+f(vRet/vHoje*100,1)+"%). A frota operante do dia útil passa de 233 para "+(233-(VEHT[0]-VEHT[1]))+" veículos (−"+(VEHT[0]-VEHT[1])+"); a frota total é de 247. O km diário da rede cai de "+f(KM_ANTES,0)+" para "+f(KM_ANTES-tU,0)+" (−"+f(tU/KM_ANTES*100,1)+"%).";
 $("ponte").querySelectorAll("b").forEach(function(b){b.style.color="#fff"});
 $("cardsMes").innerHTML=
  '<article class="glass card c1"><div class="lbl">Dia útil</div><div class="v num">'+f(mU,0)+'<small>km</small></div><div class="d">'+f(tU,0)+' km × '+D.util+' dias</div></article>'+
@@ -399,12 +399,13 @@ var half=Math.ceil(ranked.length/2),mx=ranked[0][1];
 $("barsUtil").innerHTML='<div>'+barras(ranked.slice(0,half),mx)+'</div><div>'+barras(ranked.slice(half),mx).replace(/<span class="rk">(\d+)<\/span>/g,function(m,n){return '<span class="rk">'+String(+n+half).padStart(2,"0")+'</span>'})+'</div>';
 
 $("nlin").textContent=UTIL.length;
+var FOPM={360:233,171:140,86:76};
 function vcell(l,VV){var v=(VV||VEH)[l];if(!v)return '–';if(v[0]==null)return '<small>com '+v[2].split('+')[0]+'</small>';return v[0]+' → '+v[1]+(v[2]?'<small> ('+v[2]+')</small>':'')}
 function tabela(rows,total,C){
   return '<table><thead><tr><th>Linha</th><th>Viagens</th><th>Retiradas</th><th>Km hoje</th><th>Km a menos</th><th>%</th><th>Veículos</th></tr></thead><tbody>'+rows.map(function(r){
     var pc=Math.min(100,r[4]/r[3]*100);
     return '<tr class="'+(r[7]?"est":"")+'"><td>'+r[0]+'</td><td>'+f(r[1],0)+'</td><td>'+f(r[2],0)+'</td><td>'+f(r[3],0)+'</td><td class="k">'+f(r[4],0)+'</td><td><span class="pc">'+f(pc,0)+'%</span></td><td class="vh">'+vcell(r[0],C.V)+'</td></tr>';
-  }).join("")+(total?'<tr class="tot"><td>Total</td><td>'+f(C.v,0)+'</td><td>'+f(C.r,0)+'</td><td>'+f(C.kh,0)+'</td><td class="k">'+f(C.k,0)+'</td><td><span class="pc">'+f(C.k/C.kh*100,0)+'%</span></td><td class="vh">'+'−'+(C.T[0]-C.T[1])+' veíc.'+'</td></tr>':'')+'</tbody></table>';
+  }).join("")+(total?'<tr class="tot"><td>Total</td><td>'+f(C.v,0)+'</td><td>'+f(C.r,0)+'</td><td>'+f(C.kh,0)+'</td><td class="k">'+f(C.k,0)+'</td><td><span class="pc">'+f(C.k/C.kh*100,0)+'%</span></td><td class="vh">'+FOPM[C.T[0]]+' → '+(FOPM[C.T[0]]-(C.T[0]-C.T[1]))+' veíc.'+'</td></tr>':'')+'</tbody></table>';
 }
 var sorted=UTIL.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
 var h2=Math.ceil(sorted.length/2);
@@ -416,7 +417,7 @@ $("nlinS").textContent=SABT.length;
 $("quadroSab").innerHTML=tabela(sortedS.slice(0,hS),false,CS)+tabela(sortedS.slice(hS),true,CS);
 $("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas retiradas.";
 $("nlinD").textContent=DOMT.length;
-$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos por linha = blocos que rodam a linha, hoje → proposta. Frota total hoje: 247 veículos.";
+$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos por linha = blocos que rodam a linha, hoje → proposta. Frota total: 247 veículos; operante no dia útil: 233.";
 $("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é retirada.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
