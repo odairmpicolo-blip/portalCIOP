@@ -302,7 +302,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · dia útil</div>
   <h2 style="font-size:70px">Intervalo entre ônibus: <em>dia útil</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha extinta = sem saídas.</p>
+  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha retirada = sem saídas.</p>
   <div class="fq" id="fqUtil"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
   <div class="foot"><span>Intervalo em minutos · calculado sobre o cenário de viagens de 2026</span><span class="pg"></span></div>
@@ -311,7 +311,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · sábado</div>
   <h2 style="font-size:70px">Intervalo entre ônibus: <em>sábado</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha extinta = sem saídas.</p>
+  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha retirada = sem saídas.</p>
   <div class="fq" id="fqSab"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
   <div class="foot"><span>Intervalo em minutos · calculado sobre o cenário de viagens de 2026</span><span class="pg"></span></div>
@@ -320,7 +320,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · domingo</div>
   <h2 style="font-size:70px">Intervalo entre ônibus: <em>domingo</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha extinta = sem saídas.</p>
+  <p class="sub" style="font-size:26px;margin-top:10px">Tempo médio entre ônibus, hoje → proposta. À direita: viagens mantidas. Linha retirada = sem saídas.</p>
   <div class="fq" id="fqDom"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
   <div class="foot"><span>Intervalo em minutos · calculado sobre o cenário de viagens de 2026</span><span class="pg"></span></div>
@@ -386,7 +386,7 @@ var parc=UTIL.filter(function(r){return !r[5]}),tot=UTIL.filter(function(r){retu
 var kParc=sum(parc,4),kTot=sum(tot,4),OCIO=46.2;
 $("regras").innerHTML=
  '<article class="glass"><div class="idx">01</div><h3>Viagens retiradas</h3><p>A linha continua, com menos partidas. O km de cada viagem vem do cenário de 2026.</p><div class="big num">'+f(kParc,0)+'<small>km por dia</small></div><div class="ex">'+parc.length+' linhas · '+sum(parc,2)+' viagens</div></article>'+
- '<article class="glass"><div class="idx">02</div><h3>Linhas desativadas</h3><p>A linha deixa de operar: '+tot.map(function(r){return r[0]}).join(" e ")+'.</p><div class="big num">'+f(kTot,0)+'<small>km por dia</small></div><div class="ex">'+tot.length+' linhas · '+sum(tot,2)+' viagens</div></article>'+
+ '<article class="glass"><div class="idx">02</div><h3>Linhas retiradas</h3><p>A linha deixa de operar: '+tot.map(function(r){return r[0]}).join(" e ")+'.</p><div class="big num">'+f(kTot,0)+'<small>km por dia</small></div><div class="ex">'+tot.length+' linhas · '+sum(tot,2)+' viagens</div></article>'+
  '<article class="glass"><div class="idx">03</div><h3>Total</h3><p>Cenário inteiro: soma das duas colunas ao lado e mais '+f(tU-kParc-kTot,0)+' km de outras linhas (ocioso e 9 viagens das linhas 305 e 314).</p><div class="big num">'+f(tU,0)+'<small>km por dia</small></div><div class="ex">'+UTIL.length+' linhas com tabela + outras · '+vRet+' viagens</div></article>';
 
 function barras(list,max,fmtTag){
@@ -414,10 +414,10 @@ var sortedD=DOMT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])
 var sortedS=SABT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])}),hS=Math.ceil(sortedS.length/2),CS={V:VEHS,T:VEHST,v:TRB.sab,r:sum(SABT,2),kh:sum(SABT,3),k:tSl};
 $("nlinS").textContent=SABT.length;
 $("quadroSab").innerHTML=tabela(sortedS.slice(0,hS),false,CS)+tabela(sortedS.slice(hS),true,CS);
-$("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas desativadas.";
+$("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas retiradas.";
 $("nlinD").textContent=DOMT.length;
 $("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos = blocos que rodam a linha, hoje → proposta; a frota total (360 → 352) é a do arquivo do cenário novo.";
-$("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é extinta.";
+$("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é retirada.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
 $("tSab").textContent="Sábado";$("tSabM").textContent="↓ "+f(tS,0)+" km/dia · "+f(mS,0)+" km no mês";
@@ -432,7 +432,7 @@ $("premissas").innerHTML=
  '<article class="glass card"><div class="lbl">Fonte</div><p class="d">Dia útil, sábado e domingo: novo cenário comparado ao anterior. O detalhe por linha mostra só as linhas com tabela de proposta.</p></article>'+
  '<article class="glass card"><div class="lbl">Km a menos</div><p class="d">Inclui o km ocioso. Os totais são os do cenário inteiro; as linhas sem tabela somam a diferença.</p></article>'+
  '<article class="glass card"><div class="lbl">Dia útil: 803</div><p class="d">A 803 reduz só no entrepico, mantendo os 13 veículos.</p></article>'+
- '<article class="glass card"><div class="lbl">Linhas desativadas</div><p class="d">107 e 449 em todos os dias, e as extinções de sábado e domingo das pastas de proposta. O km ocioso entra no corte.</p></article>'+
+ '<article class="glass card"><div class="lbl">Linhas retiradas</div><p class="d">107 e 449 em todos os dias, e as linhas retiradas de sábado e domingo das pastas de proposta. O km ocioso entra no corte.</p></article>'+
  '<article class="glass card"><div class="lbl">Valores estimados (≈)</div><p class="d">Junção 414-430 no dia útil, junções de sábado e domingo e linhas com grade incompleta: viagens somadas e subtraídas por linha.</p></article>'+
  '<article class="glass card"><div class="lbl">Veículos</div><p class="d">Ônibus (blocos) do próprio cenário. Os blocos foram reorganizados, então vale o total de cada dia; por linha é indicativo.</p></article>';
 
@@ -454,7 +454,7 @@ function renderInt(list,id,mx){
     var ext=r.vn===0,none=r.fn==null&&!ext,same=r.fa!=null&&r.fn===r.fa,
         wa=r.fa?Math.min(100,r.fa/mx*100):0,wn=r.fn?Math.min(100,r.fn/mx*100):0,d=n++;
     var bars=(r.fa||r.fn)?'<div class="fb" style="--d:'+d+'"><i class="a" style="width:'+wa+'%"></i>'+(r.fn?'<i class="'+(same?"k":"n")+'" style="width:'+wn+'%"></i>':'')+'</div>':'<div class="fb"></div>';
-    var val=ext?'<div class="ex">LINHA EXTINTA</div>':(r.fa&&r.fn?'<div class="fv'+(same?" ok":"")+'"><s>'+r.fa+'</s>→<i>'+r.fn+'</i><small>min'+(r.fn-r.fa>=2?' (+'+(r.fn-r.fa)+')':'')+'</small></div>':'<div class="fv"><small>sem intervalo fixo</small></div>');
+    var val=ext?'<div class="ex">LINHA RETIRADA</div>':(r.fa&&r.fn?'<div class="fv'+(same?" ok":"")+'"><s>'+r.fa+'</s>→<i>'+r.fn+'</i><small>min'+(r.fn-r.fa>=2?' (+'+(r.fn-r.fa)+')':'')+'</small></div>':'<div class="fv"><small>sem intervalo fixo</small></div>');
     h+='<div class="fr" style="--d:'+d+'"><span class="nm">'+r.l+'</span>'+bars+val+'<div class="vg"><b>'+r.vn+'</b> de '+r.va+'</div></div>';
   });h+="</div>"});
   $(id).innerHTML=h;
