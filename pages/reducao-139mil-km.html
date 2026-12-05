@@ -416,7 +416,7 @@ $("nlinS").textContent=SABT.length;
 $("quadroSab").innerHTML=tabela(sortedS.slice(0,hS),false,CS)+tabela(sortedS.slice(hS),true,CS);
 $("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas desativadas.";
 $("nlinD").textContent=DOMT.length;
-$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 102-302, 106-501 e 413-419 ficam como hoje no dia útil; 803: só no entrepico, mantendo os 13 veículos. Veículos = blocos que rodam a linha, hoje → proposta; a frota total (360 → 352) é a do arquivo do cenário novo.";
+$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos = blocos que rodam a linha, hoje → proposta; a frota total (360 → 352) é a do arquivo do cenário novo.";
 $("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é extinta.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
@@ -431,7 +431,7 @@ $("barsDom").innerHTML=barras(topN(sD),mxW).replace(/<span class="rk">\d+<\/span
 $("premissas").innerHTML=
  '<article class="glass card"><div class="lbl">Fonte</div><p class="d">Dia útil, sábado e domingo: novo cenário comparado ao anterior. O detalhe por linha mostra só as linhas com tabela de proposta.</p></article>'+
  '<article class="glass card"><div class="lbl">Km a menos</div><p class="d">Inclui o km ocioso. Os totais são os do cenário inteiro; as linhas sem tabela somam a diferença.</p></article>'+
- '<article class="glass card"><div class="lbl">Dia útil: ajustes</div><p class="d">As junções 102-302, 106-501 e 413-419 ficam como hoje. A 803 reduz só no entrepico, mantendo os 13 veículos.</p></article>'+
+ '<article class="glass card"><div class="lbl">Dia útil: 803</div><p class="d">A 803 reduz só no entrepico, mantendo os 13 veículos.</p></article>'+
  '<article class="glass card"><div class="lbl">Linhas desativadas</div><p class="d">107 e 449 em todos os dias, e as extinções de sábado e domingo das pastas de proposta. O km ocioso entra no corte.</p></article>'+
  '<article class="glass card"><div class="lbl">Valores estimados (≈)</div><p class="d">Junção 414-430 no dia útil, junções de sábado e domingo e linhas com grade incompleta: viagens somadas e subtraídas por linha.</p></article>'+
  '<article class="glass card"><div class="lbl">Veículos</div><p class="d">Ônibus (blocos) do próprio cenário. Os blocos foram reorganizados, então vale o total de cada dia; por linha é indicativo.</p></article>';
