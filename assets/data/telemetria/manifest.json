@@ -1,11 +1,11 @@
 {
-  "atualizadoEm": "2026-12-05T00:30:47.511Z",
+  "atualizadoEm": "2026-12-05T10:03:52.861Z",
   "arquivo": "dados.json",
   "origem": "google-sheets",
-  "total": 106248,
-  "total_clever": 27003,
+  "total": 106461,
+  "total_clever": 27216,
   "total_tcgl": 68615,
   "total_fleetbus": 10630,
   "data_de": "2025-11-01",
-  "data_ate": "2026-12-01"
+  "data_ate": "2026-12-02"
 }
