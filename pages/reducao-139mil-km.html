@@ -327,6 +327,14 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
+  <div class="eye">Frota</div>
+  <h2>Frota operante por dia</h2>
+  <p class="sub" style="font-size:28px;margin-top:10px">Veículos em operação em cada tipo de dia, hoje → proposta. Frota total da TCGL: 247 veículos.</p>
+  <div class="cols3" id="frotaOp" style="gap:30px;margin-top:50px"></div>
+  <div class="foot"><span>Redução de km · Frota</span><span class="pg"></span></div>
+</div></section>
+
+<section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Premissas</div>
   <h2>Base do estudo</h2>
   <div class="cols3" id="premissas" style="grid-template-columns:repeat(6,1fr);gap:22px"></div>
@@ -429,6 +437,8 @@ var mxW=Math.max(sS[0][1],sD[0][1]);
 $("barsSab").innerHTML=barras(topN(sS),mxW).replace(/<span class="rk">\d+<\/span>/g,"");
 $("barsDom").innerHTML=barras(topN(sD),mxW).replace(/<span class="rk">\d+<\/span>/g,"");
 
+var FOPD=[["Dia útil","c1",233,VEHT[0]-VEHT[1],"var(--tc-orange)"],["Sábado","c2",140,VEHST[0]-VEHST[1],"var(--tc-cyan)"],["Domingo","c3",76,VEHDT[0]-VEHDT[1],"var(--tc-green)"]];
+$("frotaOp").innerHTML=FOPD.map(function(x){var n=x[3],a=x[2],b=a-n;return '<article class="glass card" style="padding:40px 38px"><div class="lbl">'+x[0]+'</div><div class="v" style="color:'+x[4]+';font-size:88px;white-space:nowrap;margin-top:22px">'+a+' → '+b+'</div><div style="margin-top:30px;display:flex;flex-direction:column;gap:12px"><div style="height:16px;border-radius:8px;background:rgba(255,255,255,.25);width:100%"></div><div style="height:16px;border-radius:8px;background:'+x[4]+';width:'+(b/233*100/(a/233))+'%"></div></div><p class="d" style="font-size:30px;margin-top:28px"><b style="color:#fff">'+n+'</b> veículos a menos</p></article>'}).join("");
 $("premissas").innerHTML=
  '<article class="glass card sm" style="grid-column:span 2"><div class="lbl">Base de comparação</div><div class="v" style="color:var(--tc-cyan)">1.431.182<small> km/mês</small></div><p class="d">Cenário atual × cenário proposto. O mês tem 22 dias úteis, 4 sábados e 4 domingos.</p></article>'+
  '<article class="glass card sm" style="grid-column:span 2"><div class="lbl">Redução proposta</div><div class="v" style="color:var(--tc-orange)">148.965<small> km/mês</small></div><p class="d">Inclui o km ocioso. Os totais são do cenário completo; as tabelas por linha mostram as linhas com proposta.</p></article>'+
