@@ -208,6 +208,11 @@ html body.kiosk,html.dk-dark body.kiosk,html.dk-light body.kiosk{background:#020
 .fq.dn .fr{grid-template-columns:96px 1fr 190px 96px}.fq.dn .fr .nm{font-size:25px}.fq.dn .fr .fv{font-size:24px}.fq.dn .fr .fv s{font-size:19px}.fq.dn .fr .fv small{font-size:15px}.fq.dn .fr .ex{font-size:17px}.fq.dn .fr .vg{font-size:18px}.fq.dn .fb i{height:12px}.fq.dn{gap:0 52px}
 .bars.bu .brow{height:40px}.bars.bu .brow .nm{font-size:25px}.bars.bu .brow .kv{font-size:25px}.bars.bu .brow .tr{height:15px}
 .tbls td{padding:3px 10px;font-size:22px!important}.tbls td:first-child{font-size:23px!important}.tbls td .pc{font-size:17px!important;padding:1px 8px}.tbls th{font-size:15px!important;padding-bottom:8px}.tbls tr.tot td{font-size:23px!important}
+.fcards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;width:1130px}
+.fc{padding:26px 30px!important}.fc .lbl{font:700 22px Outfit;letter-spacing:.16em;text-transform:uppercase;color:var(--tc-cyan)}.fc.c1 .lbl{color:var(--tc-orange)}.fc.c3 .lbl{color:var(--tc-green)}
+.fc .v{font:800 66px/1.05 Sora;color:#fff;margin-top:8px;letter-spacing:-.03em}.fc .v small{display:block;font:500 22px Outfit;color:var(--tc-muted);margin:6px 0 0;letter-spacing:0;white-space:nowrap}
+.fc .r{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:23px;color:var(--tc-muted)}.fc .r b{color:#fff}
+.fnote{margin-top:26px;font-size:28px;color:var(--tc-muted)}.fnote b{color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso .progress{visibility:hidden}
 </style>
@@ -228,7 +233,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <h1>Redução<br><em>de km.</em></h1>
   <div class="big num" id="capaTotal"></div>
   <div class="chips" id="capaChips"></div>
-  <div class="viz"><svg viewBox="0 0 520 520" width="560" height="560"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="883.4 373.2" stroke-dashoffset="-0.0" style="--len:883.4;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="168.4 1088.2" stroke-dashoffset="-889.3" style="--len:168.4;animation-delay:700ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#2ee6a6" stroke-width="46" stroke-linecap="butt" stroke-dasharray="187.1 1069.5" stroke-dashoffset="-1063.6" style="--len:187.1;animation-delay:1000ms"/></g></svg><div class="vc"><b>155 mil</b><span>km a menos por mês</span></div><div class="vl"><i style="background:#ff7a3c"></i>Dias úteis 71%<i style="background:#3de1ff"></i>Sábados 14%<i style="background:#2ee6a6"></i>Domingos 15%</div></div>
+  <div class="viz"><svg viewBox="0 0 520 520" width="560" height="560"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="883.4 373.2" stroke-dashoffset="-0.0" style="--len:883.4;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="168.4 1088.2" stroke-dashoffset="-889.3" style="--len:168.4;animation-delay:700ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#2ee6a6" stroke-width="46" stroke-linecap="butt" stroke-dasharray="187.1 1069.5" stroke-dashoffset="-1063.6" style="--len:187.1;animation-delay:1000ms"/></g></svg><div class="vc"><b>155 mil</b><span>km a menos por mês</span></div><div class="vl"><i style="background:#ff7a3c"></i>Dia útil 71%<i style="background:#3de1ff"></i>Sábado 14%<i style="background:#2ee6a6"></i>Domingo 15%</div></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
@@ -266,7 +271,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Fim de semana</div>
-  <h2>Sábados e <em>domingos</em></h2>
+  <h2>Sábado e <em>domingo</em></h2>
   <div class="two">
     <div class="bs"><h3><span id="tSab"></span><small id="tSabM"></small></h3><div id="barsSab"></div></div>
     <div class="bd"><h3><span id="tDom"></span><small id="tDomM"></small></h3><div id="barsDom"></div></div>
@@ -275,8 +280,8 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
-  <div class="eye">Tempo de espera · dias úteis</div>
-  <h2 style="font-size:70px">Dias úteis: intervalo <em>entre ônibus</em></h2>
+  <div class="eye">Tempo de espera · dia útil</div>
+  <h2 style="font-size:70px">Dia útil: intervalo <em>entre ônibus</em></h2>
   <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio no dia, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqUtil"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
@@ -284,8 +289,8 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
-  <div class="eye">Tempo de espera · sábados</div>
-  <h2 style="font-size:70px">Sábados: intervalo <em>entre ônibus</em></h2>
+  <div class="eye">Tempo de espera · sábado</div>
+  <h2 style="font-size:70px">Sábado: intervalo <em>entre ônibus</em></h2>
   <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqSab"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
@@ -293,8 +298,8 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
-  <div class="eye">Tempo de espera · domingos</div>
-  <h2 style="font-size:70px">Domingos: intervalo <em>entre ônibus</em></h2>
+  <div class="eye">Tempo de espera · domingo</div>
+  <h2 style="font-size:70px">Domingo: intervalo <em>entre ônibus</em></h2>
   <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqDom"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
@@ -305,7 +310,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <div class="eye">Simulação · motoristas</div>
   <h2 style="font-size:70px">Motoristas <em>dispensados</em></h2>
   <p class="sub" style="font-size:28px;margin-top:10px">Calculado sobre as horas reais de cada linha na planilha de motoristas. O fator do quadro pode ser ajustado.</p>
-  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dias úteis</div><div class="v num" id="mU">0</div><div class="d" id="mUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábados</div><div class="v num" id="mS">0</div><div class="d" id="mSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingos</div><div class="v num" id="mD">0</div><div class="d" id="mDd"></div></div><div class="glass card sm c4"><div class="lbl">Quadro estimado</div><div class="v num" id="mQ">0</div><div class="d" id="mQd"></div></div></div>
+  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dia útil</div><div class="v num" id="mU">0</div><div class="d" id="mUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábado</div><div class="v num" id="mS">0</div><div class="d" id="mSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingo</div><div class="v num" id="mD">0</div><div class="d" id="mDd"></div></div><div class="glass card sm c4"><div class="lbl">Quadro estimado</div><div class="v num" id="mQ">0</div><div class="d" id="mQd"></div></div></div>
   <div class="simrow">
     <div class="glass ctl">
       <div class="ctl-t">Premissas</div>
@@ -322,9 +327,9 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <div class="eye">Simulação · passageiros</div>
   <h2 style="font-size:70px">Passageiros <em>afetados</em></h2>
   <p class="sub" style="font-size:28px;margin-top:10px">Km retirado × IPK de cada linha, com base nas catracadas do portal.</p>
-  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dias úteis</div><div class="v num" id="pU">0</div><div class="d" id="pUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábados</div><div class="v num" id="pS">0</div><div class="d" id="pSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingos</div><div class="v num" id="pD">0</div><div class="d" id="pDd"></div></div><div class="glass card sm c4"><div class="lbl">No mês</div><div class="v num" id="pM">0</div><div class="d" id="pMd"></div></div></div>
+  <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dia útil</div><div class="v num" id="pU">0</div><div class="d" id="pUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábado</div><div class="v num" id="pS">0</div><div class="d" id="pSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingo</div><div class="v num" id="pD">0</div><div class="d" id="pDd"></div></div><div class="glass card sm c4"><div class="lbl">No mês</div><div class="v num" id="pM">0</div><div class="d" id="pMd"></div></div></div>
   <div class="pcols"><div><div class="mb-t">Dia útil</div><div id="pBU"></div></div><div><div class="mb-t">Sábado</div><div id="pBS"></div></div><div><div class="mb-t">Domingo</div><div id="pBD"></div></div></div>
-  <div class="foot"><span>≈ IPK médio do dia, para linhas sem dado de catracadas. Valores indicativos.</span><span class="pg"></span></div>
+  <div class="foot"><span>≈ IPK médio do dia (linha sem catracadas). Valores indicativos.</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
@@ -339,7 +344,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <div class="eye">Síntese</div>
   <h2>Redução mensal de</h2>
   <div class="hero2 num" id="fecho"></div>
-  <ul id="fechoLista"></ul>
+  <div class="fcards" id="fechoLista"></div><p class="fnote" id="fechoNota"></p>
   <div class="viz v2"><svg viewBox="0 0 520 520" width="520" height="520"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="130.2 1126.5" stroke-dashoffset="-0.0" style="--len:130.2;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="1114.7 142.0" stroke-dashoffset="-136.1" style="--len:1114.7;animation-delay:700ms"/></g></svg><div class="vc"><b>9,1%</b><span>do km mensal da TCGL</span></div><div class="vl"><i style="background:#ff7a3c"></i>Retirado<i style="background:#3de1ff"></i>Mantido</div></div>
 </div></section>
 
@@ -364,17 +369,17 @@ var vHoje=TRB.util,vRet=sum(UTIL,2);
 var $=function(id){return document.getElementById(id)};
 
 $("capaTotal").innerHTML=f(mT,0)+"<small>km a menos por mês</small>";
-$("capaChips").innerHTML='<div class="chip"><b>'+UTIL.length+'</b>linhas em dia útil</div><div class="chip"><b>'+f(tU,0)+'</b>km por dia útil</div><div class="chip"><b>'+D.util+' · '+D.sab+' · '+D.dom+'</b>úteis · sáb · dom</div>';
+$("capaChips").innerHTML='<div class="chip"><b>'+UTIL.length+'</b>linhas em dia útil</div><div class="chip"><b>'+f(tU,0)+'</b>km por dia útil</div><div class="chip"><b>'+D.util+' · '+D.sab+' · '+D.dom+'</b>dias úteis · sáb · dom</div>';
 
-$("heroDia").textContent=f(tU);
+$("heroDia").textContent=f(tU,0);
 $("ponte").innerHTML="Das <b>"+f(vHoje,0)+"</b> viagens do dia útil, <b>"+f(vRet,0)+"</b> são retiradas ("+f(vRet/vHoje*100,1)+"%). A rede passa de "+f(KM_ANTES,0)+" para "+f(KM_ANTES-tU,0)+" km ("+f(tU/KM_ANTES*100,1)+"%).";
 $("ponte").querySelectorAll("b").forEach(function(b){b.style.color="#fff"});
 $("cardsMes").innerHTML=
- '<article class="glass card c1"><div class="lbl">Dias úteis</div><div class="v num">'+f(mU,0)+'<small>km</small></div><div class="d">'+f(tU)+' km × '+D.util+' dias</div></article>'+
- '<article class="glass card c2"><div class="lbl">Sábados</div><div class="v num">'+f(mS,0)+'<small>km</small></div><div class="d">'+f(tS)+' km × '+D.sab+' sábados</div></article>'+
- '<article class="glass card c3"><div class="lbl">Domingos</div><div class="v num">'+f(mD,0)+'<small>km</small></div><div class="d">'+f(tD)+' km × '+D.dom+' domingos</div></article>';
+ '<article class="glass card c1"><div class="lbl">Dia útil</div><div class="v num">'+f(mU,0)+'<small>km</small></div><div class="d">'+f(tU,0)+' km × '+D.util+' dias</div></article>'+
+ '<article class="glass card c2"><div class="lbl">Sábado</div><div class="v num">'+f(mS,0)+'<small>km</small></div><div class="d">'+f(tS,0)+' km × '+D.sab+' sábados</div></article>'+
+ '<article class="glass card c3"><div class="lbl">Domingo</div><div class="v num">'+f(mD,0)+'<small>km</small></div><div class="d">'+f(tD,0)+' km × '+D.dom+' domingos</div></article>';
 $("stack").innerHTML='<i style="width:'+mU/mT*100+'%;background:var(--tc-orange)"></i><i style="width:'+mS/mT*100+'%;background:var(--tc-cyan)"></i><i style="width:'+mD/mT*100+'%;background:var(--tc-green)"></i>';
-$("legend").innerHTML='<span><i style="background:var(--tc-orange)"></i>Úteis '+f(mU/mT*100,0)+'%</span><span><i style="background:var(--tc-cyan)"></i>Sábados '+f(mS/mT*100,0)+'%</span><span><i style="background:var(--tc-green)"></i>Domingos '+f(mD/mT*100,0)+'%</span><span style="margin-left:auto;color:#fff;font-weight:800">Total no mês: '+f(mT,0)+' km</span>';
+$("legend").innerHTML='<span><i style="background:var(--tc-orange)"></i>Dia útil '+f(mU/mT*100,0)+'%</span><span><i style="background:var(--tc-cyan)"></i>Sábado '+f(mS/mT*100,0)+'%</span><span><i style="background:var(--tc-green)"></i>Domingo '+f(mD/mT*100,0)+'%</span><span style="margin-left:auto;color:#fff;font-weight:800">Total no mês: '+f(mT,0)+' km</span>';
 
 var parc=UTIL.filter(function(r){return !r[5]}),tot=UTIL.filter(function(r){return r[5]});
 var kParc=sum(parc,4),kTot=sum(tot,4),OCIO=46.2;
@@ -403,8 +408,8 @@ var sorted=UTIL.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])}
 var h2=Math.ceil(sorted.length/2);
 $("quadro").innerHTML=tabela(sorted.slice(0,h2),false)+tabela(sorted.slice(h2),true);
 
-$("tSab").textContent="Sábados";$("tSabM").textContent="↓ "+f(tS)+" km/dia · "+f(mS,0)+" km no mês";
-$("tDom").textContent="Domingos";$("tDomM").textContent="↓ "+f(tD)+" km/dia · "+f(mD,0)+" km no mês";
+$("tSab").textContent="Sábado";$("tSabM").textContent="↓ "+f(tS,0)+" km/dia · "+f(mS,0)+" km no mês";
+$("tDom").textContent="Domingo";$("tDomM").textContent="↓ "+f(tD,0)+" km/dia · "+f(mD,0)+" km no mês";
 var sS=SAB.slice().sort(function(a,b){return b[1]-a[1]}),sD=DOM.slice().sort(function(a,b){return b[1]-a[1]});
 function topN(l){var t=l.slice(0,14),r=l.slice(14);if(r.length)t.push(["+"+r.length,sum(r,1)]);return t}
 var mxW=Math.max(sS[0][1],sD[0][1]);
@@ -415,11 +420,14 @@ $("premissas").innerHTML=
  '<article class="glass card"><div class="lbl">Fonte</div><p class="d">Km e viagens do cenário de 2026 (dia útil, sábado e domingo). Viagens retiradas pela comparação entre a grade original e a proposta de cada linha.</p></article>'+
  '<article class="glass card"><div class="lbl">Linhas desativadas</div><p class="d">107 e 449 em todos os dias, e as extinções de sábado e domingo das pastas de proposta. O km ocioso entra no corte. A linha 512 não sai.</p></article>'+
  '<article class="glass card"><div class="lbl">Valores estimados (≈)</div><p class="d">Junções 102-302, 413-419, 414-430 e 106-501, e linhas com grade incompleta: viagens somadas e subtraídas por linha.</p></article>'+
- '<article class="glass card"><div class="lbl">Simulações</div><p class="d">Motoristas: horas de direção retiradas, sem escala real. Passageiros: km retirado × IPK da linha. Ambas indicativas.</p></article>';
+ '<article class="glass card"><div class="lbl">Simulações</div><p class="d">Motoristas: horas de cada linha na planilha de motoristas. Passageiros: km retirado × IPK da linha. Ambas indicativas.</p></article>';
 
 $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
 var baseMes=KMB.util*D.util+KMB.sab*D.sab+KMB.dom*D.dom,totMes=mU+mS+mD,pct=function(a,b){return f(a/b*100,1)+"%"};
-$("fechoLista").innerHTML='<li><b>'+pct(totMes,baseMes)+'</b> dos '+f(baseMes,0)+' km mensais da TCGL.</li><li>Dia útil: <b>'+f(tU,0)+' km</b> por dia ('+pct(tU,KMB.util)+' da rede) e <b>'+f(vRet,0)+' viagens</b> retiradas.</li><li>Sábado: <b>'+f(tS,0)+' km</b> por dia ('+pct(tS,KMB.sab)+'). Domingo: <b>'+f(tD,0)+' km</b> por dia ('+pct(tD,KMB.dom)+').</li><li>A rede útil passa de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li>';
+function fc(cls,nm,km,pc,vr,mes){return '<article class="glass fc '+cls+'"><div class="lbl">'+nm+'</div><div class="v num">'+f(km,0)+'<small>km por dia</small></div><div class="r"><span><b>'+pc+'</b> da rede</span><span><b>'+vr+'</b> viagens retiradas</span><span><b>'+f(mes,0)+'</b> km no mês</span></div></article>'}
+var vrS=SAB.reduce(function(a,r){return a+r[3]},0),vrD=DOM.reduce(function(a,r){return a+r[3]},0);
+$("fechoLista").innerHTML=fc("c1","Dia útil",tU,pct(tU,KMB.util),f(vRet,0),mU)+fc("c2","Sábado",tS,pct(tS,KMB.sab),f(vrS,0),mS)+fc("c3","Domingo",tD,pct(tD,KMB.dom),f(vrD,0),mD);
+$("fechoNota").innerHTML='<b>'+pct(totMes,baseMes)+'</b> dos '+f(baseMes,0)+' km mensais da TCGL · '+D.util+' dias úteis, '+D.sab+' sábados e '+D.dom+' domingos no mês.';
 document.querySelector(".v2 .vc b").textContent=pct(totMes,baseMes);
 
 
