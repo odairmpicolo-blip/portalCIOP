@@ -405,7 +405,7 @@ $("regras").innerHTML=
  '<article class="glass"><div class="idx">03</div><h3>Total</h3><p>Viagens retiradas somadas às linhas desativadas. Nas desativadas, o km ocioso ('+f(OCIO,0)+' km) também deixa de rodar.</p><div class="big num">'+f(kParc+kTot,0)+'<small>km por dia</small></div><div class="ex">'+UTIL.length+' linhas · '+sum(UTIL,2)+' viagens</div></article>';
 
 function barras(list,max,fmtTag){
-  return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1])+'<span>km</span>'+(r[2]?'<span class="est">≈</span>':'')+'</span></div>'}).join("");
+  return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1],0)+'<span>km</span>'+(r[2]?'<span class="est">≈</span>':'')+'</span></div>'}).join("");
 }
 var ranked=UTIL.map(function(r){return [r[0],r[4],r[7]]}).sort(function(a,b){return b[1]-a[1]});
 var top5=ranked.slice(0,5);
@@ -418,8 +418,8 @@ function vcell(l,VV){var v=(VV||VEH)[l];if(!v)return '–';if(v[0]==null)return 
 function tabela(rows,total,C){
   return '<table><thead><tr><th>Linha</th><th>Viagens</th><th>Retiradas</th><th>Km hoje</th><th>Km a menos</th><th>%</th><th>Veículos</th></tr></thead><tbody>'+rows.map(function(r){
     var pc=Math.min(100,r[4]/r[3]*100);
-    return '<tr class="'+(r[7]?"est":"")+'"><td>'+r[0]+'</td><td>'+f(r[1],0)+'</td><td>'+f(r[2],0)+'</td><td>'+f(r[3],0)+'</td><td class="k">'+f(r[4])+'</td><td><span class="pc">'+f(pc,0)+'%</span></td><td class="vh">'+vcell(r[0],C.V)+'</td></tr>';
-  }).join("")+(total?'<tr class="tot"><td>Total</td><td>'+f(C.v,0)+'</td><td>'+f(C.r,0)+'</td><td>'+f(C.kh,0)+'</td><td class="k">'+f(C.k)+'</td><td><span class="pc">'+f(C.k/C.kh*100,0)+'%</span></td><td class="vh">'+C.T[0]+' → '+C.T[1]+'</td></tr>':'')+'</tbody></table>';
+    return '<tr class="'+(r[7]?"est":"")+'"><td>'+r[0]+'</td><td>'+f(r[1],0)+'</td><td>'+f(r[2],0)+'</td><td>'+f(r[3],0)+'</td><td class="k">'+f(r[4],0)+'</td><td><span class="pc">'+f(pc,0)+'%</span></td><td class="vh">'+vcell(r[0],C.V)+'</td></tr>';
+  }).join("")+(total?'<tr class="tot"><td>Total</td><td>'+f(C.v,0)+'</td><td>'+f(C.r,0)+'</td><td>'+f(C.kh,0)+'</td><td class="k">'+f(C.k,0)+'</td><td><span class="pc">'+f(C.k/C.kh*100,0)+'%</span></td><td class="vh">'+C.T[0]+' → '+C.T[1]+'</td></tr>':'')+'</tbody></table>';
 }
 var sorted=UTIL.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
 var h2=Math.ceil(sorted.length/2);
