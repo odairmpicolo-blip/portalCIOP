@@ -271,7 +271,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <div class="eye">Dia útil · detalhamento</div>
   <h2>Redução em cada uma das <span id="nlin"></span> linhas</h2>
   <div class="tbls" id="quadro"></div>
-  <p class="fine">Veículos = ônibus (blocos) que rodam a linha, hoje → proposta; em junções, o par junto. ≈ estimado. 107 e 449: linhas desativadas.</p>
+  <p class="fine" id="fineU"></p>
   <div class="foot"><span>Redução de km · Dia útil</span><span class="pg">05</span></div>
 </div></section>
 
@@ -289,7 +289,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <div class="eye">Domingo · detalhamento</div>
   <h2>Domingo: redução em <span id="nlinD"></span> linhas</h2>
   <div class="tbls" id="quadroDom"></div>
-  <p class="fine">Veículos = ônibus (blocos) que rodam a linha, hoje → proposta; em junções, o par junto. 417/425: o km sobe na 417 e a 425 é extinta. 107, 421, 449, 803 e 900: linhas desativadas.</p>
+  <p class="fine" id="fineD"></p>
   <div class="foot"><span>Redução de km · Domingo</span><span class="pg">05</span></div>
 </div></section>
 
@@ -379,9 +379,9 @@ var KMB={"util":54742.0,"sab":33039.3,"dom":23675.2},TRB={"util":5965,"sab":3922
 var D={util:22,sab:4,dom:4},KM_ANTES=KMB.util;
 function sum(a,i){return a.reduce(function(s,r){return s+r[i]},0)}
 function f(n,d){d=d==null?2:d;return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})}
-var tU=sum(UTIL,4),tS=sum(SAB,1),tD=sum(DOM,1);
+var tUl=sum(UTIL,4),tDl=sum(DOM,1),tU=5681.52,tS=sum(SAB,1),tD=5921.995;
 var mU=tU*D.util,mS=tS*D.sab,mD=tD*D.dom,mT=mU+mS+mD;
-var vHoje=TRB.util,vRet=sum(UTIL,2);
+var vHoje=TRB.util,vRet=729;
 var $=function(id){return document.getElementById(id)};
 
 $("capaTotal").innerHTML=f(mT,0)+"<small>km a menos por mês</small>";
@@ -402,14 +402,14 @@ var kParc=sum(parc,4),kTot=sum(tot,4),OCIO=46.2;
 $("regras").innerHTML=
  '<article class="glass"><div class="idx">01</div><h3>Viagens retiradas</h3><p>A linha continua, com menos partidas. O km de cada viagem vem do cenário de 2026.</p><div class="big num">'+f(kParc,0)+'<small>km por dia</small></div><div class="ex">'+parc.length+' linhas · '+sum(parc,2)+' viagens</div></article>'+
  '<article class="glass"><div class="idx">02</div><h3>Linhas desativadas</h3><p>A linha deixa de operar: '+tot.map(function(r){return r[0]}).join(" e ")+'.</p><div class="big num">'+f(kTot,0)+'<small>km por dia</small></div><div class="ex">'+tot.length+' linhas · '+sum(tot,2)+' viagens</div></article>'+
- '<article class="glass"><div class="idx">03</div><h3>Total</h3><p>Viagens retiradas somadas às linhas desativadas. Nas desativadas, o km ocioso ('+f(OCIO,0)+' km) também deixa de rodar.</p><div class="big num">'+f(kParc+kTot,0)+'<small>km por dia</small></div><div class="ex">'+UTIL.length+' linhas · '+sum(UTIL,2)+' viagens</div></article>';
+ '<article class="glass"><div class="idx">03</div><h3>Total</h3><p>Cenário inteiro: soma das duas colunas ao lado e mais '+f(tU-kParc-kTot,0)+' km de outras linhas (ocioso e 9 viagens das linhas 305 e 314).</p><div class="big num">'+f(tU,0)+'<small>km por dia</small></div><div class="ex">'+UTIL.length+' linhas com tabela + outras · '+vRet+' viagens</div></article>';
 
 function barras(list,max,fmtTag){
   return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1],0)+'<span>km</span>'+(r[2]?'<span class="est">≈</span>':'')+'</span></div>'}).join("");
 }
 var ranked=UTIL.map(function(r){return [r[0],r[4],r[7]]}).sort(function(a,b){return b[1]-a[1]});
 var top5=ranked.slice(0,5);
-$("topSub").textContent="Cinco linhas respondem por "+f(sum(top5,1)/tU*100,0)+"% do km: "+top5.map(function(r){return r[0]}).join(", ")+".";
+$("topSub").textContent="Cinco linhas respondem por "+f(sum(top5,1)/tUl*100,0)+"% do km das linhas com tabela: "+top5.map(function(r){return r[0]}).join(", ")+".";
 var half=Math.ceil(ranked.length/2),mx=ranked[0][1];
 $("barsUtil").innerHTML='<div>'+barras(ranked.slice(0,half),mx)+'</div><div>'+barras(ranked.slice(half),mx).replace(/<span class="rk">(\d+)<\/span>/g,function(m,n){return '<span class="rk">'+String(+n+half).padStart(2,"0")+'</span>'})+'</div>';
 
@@ -423,10 +423,12 @@ function tabela(rows,total,C){
 }
 var sorted=UTIL.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])});
 var h2=Math.ceil(sorted.length/2);
-var CU={V:VEH,T:VEHT,v:vHoje,r:vRet,kh:sum(UTIL,3),k:tU};
+var CU={V:VEH,T:VEHT,v:vHoje,r:sum(UTIL,2),kh:sum(UTIL,3),k:tUl};
 $("quadro").innerHTML=tabela(sorted.slice(0,h2),false,CU)+tabela(sorted.slice(h2),true,CU);
-var sortedD=DOMT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])}),hD=Math.ceil(sortedD.length/2),vrD0=sum(DOMT,2),vhD=TRB.dom,CD={V:VEHD,T:VEHDT,v:vhD,r:vrD0,kh:sum(DOMT,3),k:tD};
+var sortedD=DOMT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])}),hD=Math.ceil(sortedD.length/2),vrD0=sum(DOMT,2),vhD=TRB.dom,CD={V:VEHD,T:VEHDT,v:vhD,r:vrD0,kh:sum(DOMT,3),k:tDl};
 $("nlinD").textContent=DOMT.length;
+$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total do cenário: "+f(tU)+" km/dia. Veículos = blocos que rodam a linha, hoje → proposta. ≈ estimado.";
+$("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é extinta.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
 $("tSab").textContent="Sábado";$("tSabM").textContent="↓ "+f(tS,0)+" km/dia · "+f(mS,0)+" km no mês";
