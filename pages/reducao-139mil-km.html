@@ -340,7 +340,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <h2>Redução mensal de</h2>
   <div class="hero2 num" id="fecho"></div>
   <ul id="fechoLista"></ul>
-  <div class="viz v2"><svg viewBox="0 0 520 520" width="520" height="520"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="108.5 1148.1" stroke-dashoffset="-0.0" style="--len:108.5;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="1136.3 120.3" stroke-dashoffset="-114.4" style="--len:1136.3;animation-delay:700ms"/></g></svg><div class="vc"><b>9,1%</b><span>da rede por dia útil</span></div><div class="vl"><i style="background:#ff7a3c"></i>Retirado<i style="background:#3de1ff"></i>Mantido</div></div>
+  <div class="viz v2"><svg viewBox="0 0 520 520" width="520" height="520"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="130.2 1126.5" stroke-dashoffset="-0.0" style="--len:130.2;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="1114.7 142.0" stroke-dashoffset="-136.1" style="--len:1114.7;animation-delay:700ms"/></g></svg><div class="vc"><b>9,1%</b><span>do km mensal da TCGL</span></div><div class="vl"><i style="background:#ff7a3c"></i>Retirado<i style="background:#3de1ff"></i>Mantido</div></div>
 </div></section>
 
 <div class="progress" id="prog"></div>
@@ -418,7 +418,9 @@ $("premissas").innerHTML=
  '<article class="glass card"><div class="lbl">Simulações</div><p class="d">Motoristas: horas de direção retiradas, sem escala real. Passageiros: km retirado × IPK da linha. Ambas indicativas.</p></article>';
 
 $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
-$("fechoLista").innerHTML='<li><b>'+f(tU)+' km</b> a menos por dia útil, em '+UTIL.length+' linhas.</li><li><b>'+f(vRet,0)+' viagens</b> são retiradas em dia útil.</li><li>A rede útil passa de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li><li>Sábados e domingos respondem por <b>'+f(mS+mD,0)+' km</b> no mês.</li>';
+var baseMes=KMB.util*D.util+KMB.sab*D.sab+KMB.dom*D.dom,totMes=mU+mS+mD,pct=function(a,b){return f(a/b*100,1)+"%"};
+$("fechoLista").innerHTML='<li><b>'+pct(totMes,baseMes)+'</b> dos '+f(baseMes,0)+' km mensais da TCGL.</li><li>Dia útil: <b>'+f(tU,0)+' km</b> por dia ('+pct(tU,KMB.util)+' da rede) e <b>'+f(vRet,0)+' viagens</b> retiradas.</li><li>Sábado: <b>'+f(tS,0)+' km</b> por dia ('+pct(tS,KMB.sab)+'). Domingo: <b>'+f(tD,0)+' km</b> por dia ('+pct(tD,KMB.dom)+').</li><li>A rede útil passa de '+f(KM_ANTES,0)+' para <b>'+f(KM_ANTES-tU,0)+' km</b> por dia.</li>';
+document.querySelector(".v2 .vc b").textContent=pct(totMes,baseMes);
 
 
 function fmtI(v){return v==null?"-":v}
