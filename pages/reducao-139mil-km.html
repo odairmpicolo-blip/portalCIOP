@@ -205,14 +205,19 @@ html body.kiosk,html.dk-dark body.kiosk,html.dk-light body.kiosk{background:#020
 .cf-txt h1 em{font-style:normal;color:#ffb347}
 .cf-txt p{font:500 31px Outfit,sans-serif;color:rgba(255,255,255,.88);text-shadow:0 2px 20px rgba(0,0,0,.5)}
 .cf-txt .eye{color:#ffd08a}
-.fq.dn .fr{grid-template-columns:96px 1fr 190px 96px}.fq.dn .fr .nm{font-size:25px}.fq.dn .fr .fv{font-size:24px}.fq.dn .fr .fv s{font-size:19px}.fq.dn .fr .fv small{font-size:15px}.fq.dn .fr .ex{font-size:17px}.fq.dn .fr .vg{font-size:18px}.fq.dn .fb i{height:12px}.fq.dn{gap:0 52px}
+.fq.dn .fr{grid-template-columns:100px 1fr 230px 120px}.fq.dn .fr .nm{font-size:29px}.fq.dn .fr .fv{font-size:28px}.fq.dn .fr .fv s{font-size:22px}.fq.dn .fr .fv small{font-size:17px}.fq.dn .fr .ex{font-size:20px}.fq.dn .fr .vg{font-size:21px}.fq.dn .fb i{height:12px}.fq.dn{gap:0 52px}
 .bars.bu .brow{height:40px}.bars.bu .brow .nm{font-size:25px}.bars.bu .brow .kv{font-size:25px}.bars.bu .brow .tr{height:15px}
-.tbls td{padding:3px 10px;font-size:22px!important}.tbls td:first-child{font-size:23px!important}.tbls td .pc{font-size:17px!important;padding:1px 8px}.tbls th{font-size:15px!important;padding-bottom:8px}.tbls tr.tot td{font-size:23px!important}
+.tbls td{padding:4px 10px;font-size:25px!important}.tbls td:first-child{font-size:26px!important}.tbls td .pc{font-size:19px!important;padding:2px 9px}.tbls th{font-size:17px!important;padding-bottom:10px}.tbls tr.tot td{font-size:26px!important}
 .fcards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px;width:1130px}
 .fc{padding:26px 30px!important}.fc .lbl{font:700 22px Outfit;letter-spacing:.16em;text-transform:uppercase;color:var(--tc-cyan)}.fc.c1 .lbl{color:var(--tc-orange)}.fc.c3 .lbl{color:var(--tc-green)}
 .fc .v{font:800 66px/1.05 Sora;color:#fff;margin-top:8px;letter-spacing:-.03em}.fc .v small{display:block;font:500 22px Outfit;color:var(--tc-muted);margin:6px 0 0;letter-spacing:0;white-space:nowrap}
 .fc .r{display:flex;flex-direction:column;gap:4px;margin-top:14px;font-size:23px;color:var(--tc-muted)}.fc .r b{color:#fff}
 .fnote{margin-top:26px;font-size:28px;color:var(--tc-muted)}.fnote b{color:#fff}
+.ctl-n{font-size:23px!important;line-height:1.4}.ctl label{font-size:27px!important}.ctl label b{font-size:30px!important}
+.mbars .row{display:grid!important;grid-template-columns:96px 1fr 170px;gap:18px;align-items:center;height:68px;border-bottom:1px solid rgba(130,190,255,.1)}
+.mbars .row .nm{font:800 34px Sora;color:#fff}.mbars .row .kv{font:800 34px Sora;text-align:right;color:#fff}.mbars .row .kv span{font:500 22px Outfit;color:var(--tc-muted);margin-left:6px}
+.mbars .row .tr{height:20px}.mb-t{font-size:24px!important;margin-bottom:8px}
+.pcols .row{height:46px!important;grid-template-columns:96px 1fr 150px!important}.pcols .row .nm{font-size:27px!important}.pcols .row .kv,.pcols .row .v{font-size:27px!important}.pcols .row .kv span,.pcols .row .v small{font-size:17px!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso .progress{visibility:hidden}
 </style>
@@ -291,7 +296,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · sábado</div>
   <h2 style="font-size:70px">Sábado: intervalo <em>entre ônibus</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio no dia, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqSab"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
   <div class="foot"><span>Intervalo em minutos · calculado sobre o cenário de viagens de 2026</span><span class="pg"></span></div>
@@ -300,7 +305,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Tempo de espera · domingo</div>
   <h2 style="font-size:70px">Domingo: intervalo <em>entre ônibus</em></h2>
-  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio entre ônibus por linha, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
+  <p class="sub" style="font-size:26px;margin-top:10px">Intervalo médio no dia, antes e depois da proposta, e viagens mantidas. Linhas extintas deixam de ter saídas.</p>
   <div class="fq" id="fqDom"></div>
   <div class="key"><span><i style="background:var(--tc-faint)"></i>Intervalo atual</span><span><i style="background:var(--tc-orange)"></i>Intervalo proposto</span><span><i style="background:var(--tc-green)"></i>Mantida</span></div>
   <div class="foot"><span>Intervalo em minutos · calculado sobre o cenário de viagens de 2026</span><span class="pg"></span></div>
@@ -308,7 +313,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Simulação · motoristas</div>
-  <h2 style="font-size:70px">Motoristas <em>dispensados</em></h2>
+  <h2 style="font-size:70px">Redução de <em>motoristas</em></h2>
   <p class="sub" style="font-size:28px;margin-top:10px">Calculado sobre as horas reais de cada linha na planilha de motoristas. O fator do quadro pode ser ajustado.</p>
   <div class="cols4"><div class="glass card sm c1"><div class="lbl">Dia útil</div><div class="v num" id="mU">0</div><div class="d" id="mUd"></div></div><div class="glass card sm c2"><div class="lbl">Sábado</div><div class="v num" id="mS">0</div><div class="d" id="mSd"></div></div><div class="glass card sm c3"><div class="lbl">Domingo</div><div class="v num" id="mD">0</div><div class="d" id="mDd"></div></div><div class="glass card sm c4"><div class="lbl">Quadro estimado</div><div class="v num" id="mQ">0</div><div class="d" id="mQd"></div></div></div>
   <div class="simrow">
@@ -435,7 +440,7 @@ function fmtI(v){return v==null?"-":v}
 function renderInt(list,id,mx){
   var rows=list.slice().sort(function(a,b){return parseInt(a.l)-parseInt(b.l)});
   var half=Math.ceil(rows.length/2),cols=[rows.slice(0,half),rows.slice(half)],h="",n=0;
-  var rh=Math.min(68,Math.floor(640/half));$(id).style.setProperty("--rh",rh+"px");if(rh<58)$(id).classList.add("dn");
+  var rh=Math.min(68,Math.floor(680/half));$(id).style.setProperty("--rh",rh+"px");if(rh<58)$(id).classList.add("dn");
   cols.forEach(function(c){h+="<div>";c.forEach(function(r){
     var ext=r.vn===0,none=r.fn==null&&!ext,same=r.fa!=null&&r.fn===r.fa,
         wa=r.fa?Math.min(100,r.fa/mx*100):0,wn=r.fn?Math.min(100,r.fn/mx*100):0,d=n++;
@@ -461,10 +466,10 @@ var PAXBASE={s:26378,d:9981};
     var hor={},tot={};
     [["u","util"],["s","sab"],["d","dom"]].forEach(function(a){var t=0;for(var l in HRS[a[1]])t+=HRS[a[1]][l];hor[a[0]]=t;tot[a[0]]=t/JORS[a[1]]});
     function set(id,v,u,d){$(id).innerHTML=v+(u?"<small>"+u+"</small>":"");$(id+"d").textContent=d}
-    set("mU",f(tot.u,0),"mot.",f(hor.u,0)+" h de direção por dia");
-    set("mS",f(tot.s,0),"mot.",f(hor.s,0)+" h de direção por dia");
-    set("mD",f(tot.d,0),"mot.",f(hor.d,0)+" h de direção por dia");
-    set("mQ",f(tot.u*fat,0),"mot.","útil × folgas, férias e plantão");
+    set("mU",f(tot.u,0),"mot. a menos",f(hor.u,0)+" h de direção por dia");
+    set("mS",f(tot.s,0),"mot. a menos",f(hor.s,0)+" h de direção por dia");
+    set("mD",f(tot.d,0),"mot. a menos",f(hor.d,0)+" h de direção por dia");
+    set("mQ",f(tot.u*fat,0),"mot. a menos","útil × folgas, férias e plantão");
     var rows=Object.keys(HRS.util).map(function(l){return[l,HRS.util[l]/JORS.util]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6),mx=rows[0][1];
     $("mBars").innerHTML=rows.map(function(r){return '<div class="row"><span class="nm">'+r[0]+'</span><div class="tr"><i style="width:'+(r[1]/mx*100)+'%"></i></div><div class="kv">'+f(r[1],1)+'<span>mot.</span></div></div>'}).join("");
   }
