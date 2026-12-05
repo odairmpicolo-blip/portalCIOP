@@ -228,7 +228,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
 <section class="slide capa-foto on"><img src="../assets/img/portal-bg-onibus.jpg" alt="Ônibus da TCGL em Londrina ao fim da tarde, com o lago e a cidade ao fundo.">
   <div class="cf-veil"></div>
   <div class="cf-top"><div class="mark" id="cfMark"></div></div>
-  <div class="cf-txt"><div class="eye">Planejamento · Dezembro de 2026</div><h1>Redução de<br><em>quilometragem</em></h1><p>Proposta de readequação da oferta</p></div>
+  <div class="cf-txt"><div class="eye">Planejamento · Dezembro de 2026</div><h1>Estudo TCGL para<br><em>redimensionamento operacional</em></h1><p>Redução de quilometragem: linhas, intervalos entre ônibus e frota.</p></div>
 </section>
 
 <section class="slide cover"><div class="pad">
@@ -237,6 +237,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <h1>Redução<br><em>de km.</em></h1>
   <div class="big num" id="capaTotal"></div>
   <div class="chips" id="capaChips"></div>
+  <p class="sub" style="font-size:30px;max-width:1000px;margin-top:34px">Somando dias úteis, sábados e domingos, a proposta retira <b style="color:#fff">148.965 km por mês</b>, 10,4% dos 1.431.182 km mensais da TCGL.</p>
   <div class="viz"><svg viewBox="0 0 520 520" width="560" height="560"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><g id="capaArcs"></g></g></svg><div class="vc"><b id="capaMil"></b><span>km a menos por mês</span></div><div class="vl" id="capaLeg"></div></div>
 </div></section>
 
@@ -280,6 +281,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
     <div class="bs"><h3><span id="tSab"></span><small id="tSabM"></small></h3><div id="barsSab"></div></div>
     <div class="bd"><h3><span id="tDom"></span><small id="tDomM"></small></h3><div id="barsDom"></div></div>
   </div>
+  <p class="fine" id="fineFS" style="font-size:24px;margin-top:26px;color:var(--tc-muted)"></p>
   <div class="foot"><span>Redução de km · km por dia</span><span class="pg">06</span></div>
 </div></section>
 
@@ -331,13 +333,15 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <h2>Frota operante por dia</h2>
   <p class="sub" style="font-size:28px;margin-top:10px">Veículos em operação em cada tipo de dia, hoje → proposta. Frota total da TCGL: 247 veículos.</p>
   <div class="cols3" id="frotaOp" style="gap:30px;margin-top:50px"></div>
+  <p class="fine" style="font-size:24px;margin-top:40px;color:var(--tc-muted)">Frota operante é o número de veículos em circulação em cada tipo de dia. Barra cinza: hoje. Barra colorida: proposta. O dia útil define o tamanho da frota total.</p>
   <div class="foot"><span>Redução de km · Frota</span><span class="pg"></span></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
   <div class="eye">Premissas</div>
   <h2>Base do estudo</h2>
-  <div class="cols3" id="premissas" style="grid-template-columns:repeat(6,1fr);gap:22px"></div>
+  <div class="cols3" id="premissas" style="grid-template-columns:repeat(6,1fr);gap:20px;margin-top:30px"></div>
+  <p class="note" style="font-size:23px;margin-top:20px;line-height:1.35"><b style="color:#fff">Como ler as tabelas:</b> Viagens é o total hoje na linha; Retiradas, as que deixam de existir; Km hoje e Km a menos são por dia; % é o km a menos sobre o km de hoje; Veículos, hoje → proposta.</p>
   <div class="foot"><span>Redução de km</span><span class="pg">07</span></div>
 </div></section>
 
@@ -423,10 +427,10 @@ var sortedD=DOMT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])
 var sortedS=SABT.slice().sort(function(a,b){return parseInt(a[0])-parseInt(b[0])}),hS=Math.ceil(sortedS.length/2),CS={V:VEHS,T:VEHST,v:TRB.sab,r:sum(SABT,2),kh:sum(SABT,3),k:tSl};
 $("nlinS").textContent=SABT.length;
 $("quadroSab").innerHTML=tabela(sortedS.slice(0,hS),false,CS)+tabela(sortedS.slice(hS),true,CS);
-$("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas retiradas.";
+$("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas retiradas."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
 $("nlinD").textContent=DOMT.length;
-$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos por linha = blocos que rodam a linha, hoje → proposta. Frota total: 247 veículos; operante no dia útil: 233.";
-$("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é retirada.";
+$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total: "+f(tU)+" km/dia. 803: só no entrepico, mantendo os 13 veículos. Veículos por linha = blocos que rodam a linha, hoje → proposta. Frota total: 247 veículos; operante no dia útil: 233."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
+$("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é retirada."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
 $("tSab").textContent="Sábado";$("tSabM").textContent="↓ "+f(tS,0)+" km/dia · "+f(mS,0)+" km no mês";
@@ -437,6 +441,8 @@ var mxW=Math.max(sS[0][1],sD[0][1]);
 $("barsSab").innerHTML=barras(topN(sS),mxW).replace(/<span class="rk">\d+<\/span>/g,"");
 $("barsDom").innerHTML=barras(topN(sD),mxW).replace(/<span class="rk">\d+<\/span>/g,"");
 
+(function(){function top5(R,t){var q=R.slice().sort(function(a,b){return b[4]-a[4]}).slice(0,5),s=0;q.forEach(function(r){s+=r[4]});return f(s/t*100,0)+"% ("+q.map(function(r){return r[0]}).join(", ")+")"}
+$("fineFS").textContent="Cinco linhas respondem por "+top5(SABT,tSl)+" do km retirado no sábado e por "+top5(DOMT,tDl)+" no domingo, nas linhas com tabela de proposta. Total do dia: sábado "+f(tS)+" km, domingo "+f(tD)+" km."})();
 var FOPD=[["Dia útil","c1",233,VEHT[0]-VEHT[1],"var(--tc-orange)"],["Sábado","c2",140,VEHST[0]-VEHST[1],"var(--tc-cyan)"],["Domingo","c3",76,VEHDT[0]-VEHDT[1],"var(--tc-green)"]];
 $("frotaOp").innerHTML=FOPD.map(function(x){var n=x[3],a=x[2],b=a-n;return '<article class="glass card" style="padding:40px 38px"><div class="lbl">'+x[0]+'</div><div class="v" style="color:'+x[4]+';font-size:88px;white-space:nowrap;margin-top:22px">'+a+' → '+b+'</div><div style="margin-top:30px;display:flex;flex-direction:column;gap:12px"><div style="height:16px;border-radius:8px;background:rgba(255,255,255,.25);width:100%"></div><div style="height:16px;border-radius:8px;background:'+x[4]+';width:'+(b/233*100/(a/233))+'%"></div></div><p class="d" style="font-size:30px;margin-top:28px"><b style="color:#fff">'+n+'</b> veículos a menos</p></article>'}).join("");
 $("premissas").innerHTML=
