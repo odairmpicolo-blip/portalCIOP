@@ -237,7 +237,7 @@ body.aguardando-acesso .slide,body.aguardando-acesso .nav,body.aguardando-acesso
   <h1>Redução<br><em>de km.</em></h1>
   <div class="big num" id="capaTotal"></div>
   <div class="chips" id="capaChips"></div>
-  <div class="viz"><svg viewBox="0 0 520 520" width="560" height="560"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#ff7a3c" stroke-width="46" stroke-linecap="butt" stroke-dasharray="883.4 373.2" stroke-dashoffset="-0.0" style="--len:883.4;animation-delay:300ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#3de1ff" stroke-width="46" stroke-linecap="butt" stroke-dasharray="168.4 1088.2" stroke-dashoffset="-889.3" style="--len:168.4;animation-delay:700ms"/><circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="#2ee6a6" stroke-width="46" stroke-linecap="butt" stroke-dasharray="187.1 1069.5" stroke-dashoffset="-1063.6" style="--len:187.1;animation-delay:1000ms"/></g></svg><div class="vc"><b>155 mil</b><span>km a menos por mês</span></div><div class="vl"><i style="background:#ff7a3c"></i>Dia útil 71%<i style="background:#3de1ff"></i>Sábado 14%<i style="background:#2ee6a6"></i>Domingo 15%</div></div>
+  <div class="viz"><svg viewBox="0 0 520 520" width="560" height="560"><g transform="rotate(-90 260 260)"><circle cx="260" cy="260" r="200" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="46"/><g id="capaArcs"></g></g></svg><div class="vc"><b id="capaMil"></b><span>km a menos por mês</span></div><div class="vl" id="capaLeg"></div></div>
 </div></section>
 
 <section class="slide"><div class="topbar"></div><div class="pad">
@@ -367,6 +367,10 @@ var $=function(id){return document.getElementById(id)};
 
 $("capaTotal").innerHTML=f(mT,0)+"<small>km a menos por mês</small>";
 $("capaChips").innerHTML='<div class="chip"><b>'+UTIL.length+'</b>linhas em dia útil</div><div class="chip"><b>'+f(tU,0)+'</b>km por dia útil</div><div class="chip"><b>'+D.util+' · '+D.sab+' · '+D.dom+'</b>dias úteis · sáb · dom</div>';
+
+(function(){var C=1256.64,gap=5.9,v=[mU,mS,mD],cols=["#ff7a3c","#3de1ff","#2ee6a6"],t=v[0]+v[1]+v[2],cum=0,h="";
+  v.forEach(function(x,i){var len=Math.max(0,C*x/t-gap);h+='<circle class="arc" cx="260" cy="260" r="200" fill="none" stroke="'+cols[i]+'" stroke-width="46" stroke-linecap="butt" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="-'+(C*cum/t).toFixed(1)+'" style="--len:'+len.toFixed(1)+';animation-delay:'+(300+i*350)+'ms"/>';cum+=x});
+  $("capaArcs").innerHTML=h;$("capaLeg").innerHTML=["Dia útil","Sábado","Domingo"].map(function(n,i){return '<i style="background:'+cols[i]+'"></i>'+n+" "+f(v[i]/t*100,0)+"%"}).join("");$("capaMil").textContent=f(t/1000,0)+" mil";})();
 
 $("heroDia").textContent=f(tU,0);
 $("ponte").innerHTML="Hoje o dia útil tem <b>"+f(vHoje,0)+"</b> viagens; a proposta retira <b>"+f(vRet,0)+"</b> ("+f(vRet/vHoje*100,1)+"%). A frota do dia útil vai de "+VEHT[0]+" para "+VEHT[1]+" veículos (−"+(VEHT[0]-VEHT[1])+"). O km diário da rede cai de "+f(KM_ANTES,0)+" para "+f(KM_ANTES-tU,0)+" (−"+f(tU/KM_ANTES*100,1)+"%).";
