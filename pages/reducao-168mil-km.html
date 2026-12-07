@@ -83,7 +83,7 @@ td:first-child{font:800 27px Sora;color:#fff;white-space:nowrap}
 td.k{color:var(--tc-orange);font-weight:800}
 td.vh{white-space:nowrap;font-weight:700}td.vh small{font-size:.7em;color:var(--tc-faint);font-weight:500}
 td .pc{display:inline-block;min-width:68px;padding:2px 10px;border-radius:99px;background:rgba(255,122,60,.14);color:#ffb08a;font:700 20px Outfit}
-tr.est td:first-child:after{content:" ≈";color:var(--tc-orange)}
+
 tr.tot td{border-top:2px solid var(--tc-line);border-bottom:0;color:#fff;font-weight:800;font-size:27px}
 .fine{font-size:19px;color:var(--tc-faint);margin-top:12px;max-width:1500px}
 /* sab dom */
@@ -402,7 +402,7 @@ $("regras").innerHTML=
  '<article class="glass"><div class="idx">03</div><h3>Total</h3><p>Cenário inteiro: soma das duas colunas ao lado e mais '+f(tU-kParc-kTot,0)+' km de outras linhas (ocioso e 9 viagens das linhas 305 e 314).</p><div class="big num">'+f(tU,0)+'<small>km por dia</small></div><div class="ex">'+UTIL.length+' linhas com tabela + outras · '+vRet+' viagens</div></article>';
 
 function barras(list,max,fmtTag){
-  return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1],0)+'<span>km</span>'+(r[2]?'<span class="est">≈</span>':'')+'</span></div>'}).join("");
+  return list.map(function(r,i){return '<div class="brow"><span class="rk">'+String(i+1).padStart(2,"0")+'</span><span class="nm">'+r[0]+'</span><span class="tr"><i style="width:'+(r[1]/max*100)+'%;animation-delay:'+(i*40)+'ms"></i></span><span class="kv">'+f(r[1],0)+'<span>km</span>'+'</span></div>'}).join("");
 }
 var ranked=UTIL.map(function(r){return [r[0],r[4],r[7]]}).sort(function(a,b){return b[1]-a[1]});
 var top5=ranked.slice(0,5);
@@ -429,7 +429,7 @@ $("nlinS").textContent=SABT.length;
 $("quadroSab").innerHTML=tabela(sortedS.slice(0,hS),false,CS)+tabela(sortedS.slice(hS),true,CS);
 $("fineS").textContent="Só linhas com tabela de proposta ("+f(tSl)+" km/dia). Demais linhas: "+f(tS-tSl)+" km/dia. Total do cenário: "+f(tS)+" km/dia. 107, 449, 800, 804, 806, 900 e 913: linhas retiradas."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
 $("nlinD").textContent=DOMT.length;
-$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total do cenário: "+f(tU)+" km/dia. Veículos = blocos que rodam a linha, hoje → proposta. ≈ estimado."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
+$("fineU").textContent="Só linhas com tabela de proposta ("+f(tUl)+" km/dia). Demais linhas: "+f(tU-tUl)+" km/dia. Total do cenário: "+f(tU)+" km/dia. Veículos = blocos que rodam a linha, hoje → proposta."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
 $("fineD").textContent="Só linhas com tabela de proposta ("+f(tDl)+" km/dia). Demais linhas: "+f(tD-tDl)+" km/dia (ocioso novo). Total do cenário: "+f(tD)+" km/dia. 417/425: o km sobe na 417 e a 425 é retirada."+" Como ler: Retiradas = viagens que deixam de existir; Km a menos é por dia; % = km a menos sobre o km de hoje; Veículos = hoje → proposta.";
 $("quadroDom").innerHTML=tabela(sortedD.slice(0,hD),false,CD)+tabela(sortedD.slice(hD),true,CD);
 
@@ -449,8 +449,7 @@ $("premissas").innerHTML=
  '<article class="glass card sm" style="grid-column:span 2"><div class="lbl">Base de comparação</div><div class="v" style="color:var(--tc-cyan)">1.431.182<small> km/mês</small></div><p class="d">Cenário atual × cenário proposto. O mês tem 22 dias úteis, 4 sábados e 4 domingos.</p></article>'+
  '<article class="glass card sm" style="grid-column:span 2"><div class="lbl">Redução proposta</div><div class="v" style="color:var(--tc-orange)">168.557<small> km/mês</small></div><p class="d">Inclui o km ocioso. Os totais são do cenário completo; as tabelas por linha mostram as linhas com proposta.</p></article>'+
  '<article class="glass card sm" style="grid-column:span 2"><div class="lbl">Linhas retiradas</div><div class="v" style="color:var(--tc-green)">9<small> linhas</small></div><p class="d">107 e 449 em todos os dias, mais as linhas retiradas de sábado e domingo.</p></article>'+
- '<article class="glass card sm" style="grid-column:span 3"><div class="lbl">Dia útil: total do cenário</div><div class="v" style="color:var(--tc-cyan)">5.682<small> km/dia</small></div><p class="d">Inclui todas as linhas e o km ocioso do dia útil.</p></article>'+
- '<article class="glass card sm" style="grid-column:span 3"><div class="lbl">Valores estimados</div><div class="v" style="color:var(--tc-orange)">≈<small></small></div><p class="d">Junções 102-302, 413-419, 414-430 e 106-501 no dia útil, junções de sábado e domingo e linhas com grade incompleta: viagens somadas e subtraídas por linha.</p></article>';
+ '<article class="glass card sm" style="grid-column:1/-1"><div class="lbl">Dia útil: total do cenário</div><div class="v" style="color:var(--tc-cyan)">5.682<small> km/dia</small></div><p class="d">Inclui todas as linhas e o km ocioso do dia útil.</p></article>';
 
 $("fecho").innerHTML=f(mT,0)+"<em>km a menos</em>";
 var baseMes=KMB.util*D.util+KMB.sab*D.sab+KMB.dom*D.dom,totMes=mU+mS+mD,pct=function(a,b){return f(a/b*100,1)+"%"};
