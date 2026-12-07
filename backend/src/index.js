@@ -55,7 +55,8 @@ app.get("/health", async (_req, res) => {
           const result = await query("SELECT 1 AS ok");
           res.json({ ok: true, db: result.rows[0].ok === 1, modo: isDsqlMode() ? "dsql" : "postgres" });
     } catch (err) {
-          res.status(503).json({ ok: false, erro: err.message });
+          console.error("health check falhou:", err.message);
+          res.status(503).json({ ok: false, erro: "banco indisponível" });
     }
 });
 
@@ -68,7 +69,8 @@ app.get("/db-health", async (_req, res) => {
           const result = await query("SELECT 1 AS ok");
           res.json({ ok: true, db: result.rows[0].ok === 1, modo: isDsqlMode() ? "dsql" : "postgres", service: "portal-ciop-api" });
     } catch (err) {
-          res.status(503).json({ ok: false, erro: err.message });
+          console.error("health check falhou:", err.message);
+          res.status(503).json({ ok: false, erro: "banco indisponível" });
     }
 });
 

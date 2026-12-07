@@ -1,0 +1,31 @@
+# Roda os testes do backend e dos scripts a cada PR e push na main.
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+      - name: Scripts
+        run: node --test scripts/lib/*.test.mjs
