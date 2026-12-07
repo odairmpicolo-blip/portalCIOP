@@ -25,3 +25,6 @@ app/assets/*.map
 # Caches dos agregadores do CR-0108: sao estado local de cada maquina, ficam
 # na pasta de dados so por conveniencia e nao devem ir para o repositorio.
 assets/data/cr0108/_*
+
+# Build do portal-app: gerado a cada deploy pelo workflow deploy-github-pages.yml
+app/
