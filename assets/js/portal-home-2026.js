@@ -650,18 +650,18 @@
   }
 
   var ARTES_CAMPANHA = [
-    { chave: "janeiro", arquivo: "01-janeiro.png", w: 1859, h: 846, alt: "Janeiro — Branco e Roxo. Saúde mental e conscientização sobre a hanseníase." },
-    { chave: "fevereiro", arquivo: "02-fevereiro.png", w: 1859, h: 846, alt: "Fevereiro — Roxo e Laranja. Lúpus, fibromialgia, Alzheimer e leucemia." },
-    { chave: "marco", arquivo: "03-marco.png", w: 1859, h: 846, alt: "Março — Azul-marinho e Lilás. Câncer colorretal e câncer do colo do útero." },
-    { chave: "abril", arquivo: "04-abril.png", w: 1859, h: 846, alt: "Abril — Azul e Verde. Autismo e segurança e saúde no trabalho." },
-    { chave: "maio", arquivo: "05-maio.png", w: 1859, h: 846, alt: "Maio — Amarelo, Laranja, Roxo e Vermelho. Trânsito, proteção de crianças, doenças inflamatórias intestinais e câncer de boca." },
-    { chave: "junho", arquivo: "06-junho.png", w: 1859, h: 846, alt: "Junho — Vermelho, Laranja e Violeta. Doação de sangue, anemia, leucemia e violência contra a pessoa idosa." },
-    { chave: "julho", arquivo: "07-julho.png", w: 1859, h: 846, alt: "Julho — Amarelo e Verde. Hepatites virais e câncer de cabeça e pescoço." },
-    { chave: "agosto", arquivo: "08-agosto.png", w: 1859, h: 846, alt: "Agosto — Dourado, Lilás e Laranja. Aleitamento materno, violência contra a mulher e esclerose múltipla." },
-    { chave: "setembro", arquivo: "09-setembro.png", w: 1860, h: 845, alt: "Setembro — Amarelo, Verde e Dourado. Valorização da vida, doação de órgãos e câncer infantojuvenil." },
-    { chave: "outubro", arquivo: "10-outubro.png", w: 1859, h: 846, alt: "Outubro — Rosa. Conscientização sobre o câncer de mama." },
-    { chave: "novembro", arquivo: "11-novembro.png", w: 1859, h: 846, alt: "Novembro — Azul. Saúde do homem, câncer de próstata e diabetes." },
-    { chave: "dezembro", arquivo: "12-dezembro.png", w: 1859, h: 846, alt: "Dezembro — Vermelho e Laranja. HIV, outras ISTs e câncer de pele." }
+    { chave: "janeiro", arquivo: "01-janeiro.webp", w: 1859, h: 846, alt: "Janeiro — Branco e Roxo. Saúde mental e conscientização sobre a hanseníase." },
+    { chave: "fevereiro", arquivo: "02-fevereiro.webp", w: 1859, h: 846, alt: "Fevereiro — Roxo e Laranja. Lúpus, fibromialgia, Alzheimer e leucemia." },
+    { chave: "marco", arquivo: "03-marco.webp", w: 1859, h: 846, alt: "Março — Azul-marinho e Lilás. Câncer colorretal e câncer do colo do útero." },
+    { chave: "abril", arquivo: "04-abril.webp", w: 1859, h: 846, alt: "Abril — Azul e Verde. Autismo e segurança e saúde no trabalho." },
+    { chave: "maio", arquivo: "05-maio.webp", w: 1859, h: 846, alt: "Maio — Amarelo, Laranja, Roxo e Vermelho. Trânsito, proteção de crianças, doenças inflamatórias intestinais e câncer de boca." },
+    { chave: "junho", arquivo: "06-junho.webp", w: 1859, h: 846, alt: "Junho — Vermelho, Laranja e Violeta. Doação de sangue, anemia, leucemia e violência contra a pessoa idosa." },
+    { chave: "julho", arquivo: "07-julho.webp", w: 1859, h: 846, alt: "Julho — Amarelo e Verde. Hepatites virais e câncer de cabeça e pescoço." },
+    { chave: "agosto", arquivo: "08-agosto.webp", w: 1859, h: 846, alt: "Agosto — Dourado, Lilás e Laranja. Aleitamento materno, violência contra a mulher e esclerose múltipla." },
+    { chave: "setembro", arquivo: "09-setembro.webp", w: 1860, h: 845, alt: "Setembro — Amarelo, Verde e Dourado. Valorização da vida, doação de órgãos e câncer infantojuvenil." },
+    { chave: "outubro", arquivo: "10-outubro.webp", w: 1859, h: 846, alt: "Outubro — Rosa. Conscientização sobre o câncer de mama." },
+    { chave: "novembro", arquivo: "11-novembro.webp", w: 1859, h: 846, alt: "Novembro — Azul. Saúde do homem, câncer de próstata e diabetes." },
+    { chave: "dezembro", arquivo: "12-dezembro.webp", w: 1859, h: 846, alt: "Dezembro — Vermelho e Laranja. HIV, outras ISTs e câncer de pele." }
   ];
 
   function chaveMesCampanha(valor) {
