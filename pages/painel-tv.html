@@ -682,6 +682,11 @@
   .tv-forecast-days{ gap:var(--gut); }
   .tv-forecast-day{ background:var(--glass-box); border-color:var(--hairline); border-radius:var(--r-box); padding:clamp(12px,1.8vh,22px) 10px; }
   .tv-card-weather .tv-badges{ position:relative; z-index:3; }
+  .tv-curva{ flex:1 1 auto; min-width:0; align-self:center; height:clamp(70px,9vh,100px); margin-left:clamp(10px,2vw,40px); margin-right:clamp(120px,10vw,220px); position:relative; z-index:1; }
+  .tv-curva-pt{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#fff; box-shadow:0 0 10px rgba(255,255,255,.7); }
+  .tv-curva-pt b{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); font-size:clamp(15px,1.3vw,22px); font-weight:800; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .tv-curva-pt:nth-of-type(2) b{ bottom:auto; top:16px; }
+  .tv-curva svg{ width:100%; height:100%; display:block; overflow:visible; }
   .tv-card-weather .tv-hero{ font-size:clamp(64px,7.2vw,128px); }
   .tv-card-weather .tv-hero-row{ margin-top:0; }
   .tv-card-weather .tv-chips{ margin-top:clamp(6px,1vh,12px); }
@@ -983,6 +988,7 @@
               <div class="tv-hero-label" id="tempoHojeLabel">Hoje · --</div>
               <div class="tv-trend" id="tempoHojeMinMax">Máx --° · Mín --°</div>
             </div>
+            <div class="tv-curva" id="tempoCurva" aria-label="Temperatura nas próximas 24 horas"></div>
           </div>
           <div class="tv-chips">
             <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Sensação</span><span class="tv-chip-value" id="tempoSensacao">--°</span></div>
@@ -1965,6 +1971,28 @@ const WEATHER = (function () {
     alerta.hidden = false;
   }
 
+  /* Curva de temperatura das próximas 24 h (SVG simples, marca o pico e o vale). */
+  function renderCurva(data) {
+    const el = document.getElementById("tempoCurva");
+    const h = data?.hourly || {};
+    if (!el) return;
+    const i0 = (h.time || []).findIndex((t) => t >= horaAtualSP());
+    const v = i0 < 0 ? [] : (h.temperature_2m || []).slice(i0, i0 + 25);
+    if (v.length < 6 || v.some((x) => x == null)) { el.innerHTML = ""; return; }
+    const W = 600, H = 120, pad = 22;
+    const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1;
+    const pt = (x, i) => [(i / (v.length - 1)) * W, pad + (1 - (x - mn) / r) * (H - 2 * pad)];
+    const pts = v.map(pt);
+    const linha = pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+    const iMax = v.indexOf(mx), iMin = v.indexOf(mn);
+    const marca = (i, txt, cima) => `<span class="tv-curva-pt" style="left:${(pts[i][0] / W * 100).toFixed(1)}%;top:${(pts[i][1] / H * 100).toFixed(1)}%"><b>${txt}</b></span>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs><linearGradient id="curvaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+      <path d="${linha} L${W} ${H} L0 ${H} Z" fill="url(#curvaG)"/>
+      <path d="${linha}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>${marca(iMax, Math.round(mx) + "°", true)}${iMin !== iMax ? marca(iMin, Math.round(mn) + "°", false) : ""}`;
+  }
+
   async function carregar() {
     try {
       const data = await carregarJson(URL);
@@ -2018,6 +2046,7 @@ const WEATHER = (function () {
       document.getElementById("tempoSol").innerHTML = (nasc && poente)
         ? `↑ ${String(nasc).slice(11, 16)}<br>↓ ${String(poente).slice(11, 16)}` : "--";
       renderHoras(data);
+      renderCurva(data);
 
       const dias = daily.time || [];
       const cont = document.getElementById("tempoDias");
