@@ -1105,6 +1105,16 @@ async function carregarJson(url) {
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
+/* Aviso de dado defasado: se a última data da fonte tem mais de 10 dias, o rodapé diz
+   até quando os números vão, em vez de deixar parecer que o painel está completo. */
+function sufixoDefasagem(datas) {
+  const ult = (datas || []).filter(Boolean).map((d) => String(d).slice(0, 10)).sort().pop();
+  if (!ult || !/^\d{4}-\d{2}-\d{2}$/.test(ult)) return "";
+  const idadeDias = (Date.now() - Date.parse(ult + "T12:00:00-03:00")) / 86400000;
+  if (!(idadeDias > 10)) return "";
+  const [y, m, d] = ult.split("-");
+  return " · ⚠ dados só até " + d + "/" + m + "/" + y;
+}
 function agruparPorMes(rows, campoData) {
   const grupos = new Map();
   (rows || []).forEach((r) => {
@@ -1379,7 +1389,7 @@ const IPV = (function () {
       render(payload.dados || []);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.ipv = payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados";
+      statusPainel.ipv = (payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem((payload.dados || []).map((r) => r.data));
       marcarFresco("ipv");
     } catch (err) {
       statusPainel.ipv = "Falha ao carregar indicadores: " + (err.message || err);
@@ -1483,7 +1493,7 @@ const ICV = (function () {
       render(payload.dados || []);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.icv = payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados";
+      statusPainel.icv = (payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem((payload.dados || []).map((r) => r.date || r.data));
       marcarFresco("icv");
     } catch (err) {
       statusPainel.icv = "Falha ao carregar cumprimento de viagens: " + (err.message || err);
@@ -1589,7 +1599,7 @@ const KM = (function () {
       render(porMes, manifest.kmAno);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.km = manifest.atualizadoEm ? "Dados atualizados em " + new Date(manifest.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados";
+      statusPainel.km = (manifest.atualizadoEm ? "Dados atualizados em " + new Date(manifest.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem([manifest.data_ate]);
       marcarFresco("km");
     } catch (err) {
       statusPainel.km = "Falha ao carregar quilometragem: " + (err.message || err);
