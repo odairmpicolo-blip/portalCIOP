@@ -27,7 +27,11 @@ const PORTAL_TZ = process.env.PORTAL_TZ || "America/Sao_Paulo";
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "portal-ciop";
 const LIBERACAO_URL = process.env.LIBERACAO_API_URL
   || process.env.FOLHA_SERVICO_API_URL
-  || "https://script.google.com/macros/s/AKfycby9hpIGulGYxlm_Oseasi_D2GIaLSvusFNqcgrSj7l7HwxcUXLTPqd8kX1JxwkCx9lqOA/exec";
+  || "";
+if (!LIBERACAO_URL) {
+  console.error("LIBERACAO_URL não configurada: defina a variável de ambiente correspondente (veja README).");
+  process.exit(1);
+}
 const COLECAO = "liberacaoDias";
 const SUB = "linhas";
 const BATCH_SIZE = 400;

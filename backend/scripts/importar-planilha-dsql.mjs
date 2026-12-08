@@ -25,7 +25,11 @@ const dataDir = process.env.PORTAL_DATA_DIR || path.join(portalRoot, "assets", "
 const PORTAL_TZ = process.env.PORTAL_TZ || "America/Sao_Paulo";
 const LIBERACAO_URL = process.env.LIBERACAO_API_URL
   || process.env.FOLHA_SERVICO_API_URL
-  || "https://script.google.com/macros/s/AKfycby9hpIGulGYxlm_Oseasi_D2GIaLSvusFNqcgrSj7l7HwxcUXLTPqd8kX1JxwkCx9lqOA/exec";
+  || "";
+if (!LIBERACAO_URL) {
+  console.error("LIBERACAO_URL não configurada: defina a variável de ambiente correspondente (veja README).");
+  process.exit(1);
+}
 const DIAS_JANELA = Number(process.env.LIBERACAO_DIAS_JANELA || 7);
 /** Sync frequente liberacao-hoje: 2 dias antes + hoje. */
 const DIAS_LIBERACAO_HOJE = Number(process.env.LIBERACAO_DIAS_HOJE || 3);

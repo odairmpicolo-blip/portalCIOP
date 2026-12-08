@@ -21,9 +21,9 @@ const DATA_DIR = path.join(portalRoot, "assets", "data", "pontualidade");
 
 const CENARIOS_URL = {
   padrao: process.env.PONTUALIDADE_PADRAO_URL
-    || "https://script.google.com/macros/s/AKfycbwp-s3tzcxQl0gsm20zSfBb7Rw0bQwKnIX0hB9j_nLDIALZKvu3xeGL9G1jo-SSsXhQ9A/exec",
+    || "",
   alternativo: process.env.PONTUALIDADE_ALT_URL
-    || "https://script.google.com/macros/s/AKfycbypfszDiFW2RTgoIvnzSYNSHALfCePOINDaFfcViFIcYqXEj3-O9NXsbs-mdRJ2I2jF/exec"
+    || ""
 };
 
 function normalizarDataIso(row) {
