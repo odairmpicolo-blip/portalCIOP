@@ -19,7 +19,11 @@ const TIMEOUT_MS = Number(process.env.PORTAL_JSON_TIMEOUT_MS || 180000);
 const PORTAL_TZ = process.env.PORTAL_TZ || "America/Sao_Paulo";
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "portal-ciop";
 const FOLHA_URL = process.env.FOLHA_SERVICO_API_URL
-  || "https://script.google.com/macros/s/AKfycby9hpIGulGYxlm_Oseasi_D2GIaLSvusFNqcgrSj7l7HwxcUXLTPqd8kX1JxwkCx9lqOA/exec";
+  || "";
+if (!FOLHA_URL) {
+  console.error("FOLHA_URL não configurada: defina a variável de ambiente correspondente (veja README).");
+  process.exit(1);
+}
 const COLECAO = "folhaServicoDias";
 const SUB = "linhas";
 const BATCH_SIZE = 400;

@@ -13,7 +13,11 @@ import path from "node:path";
 const TIMEOUT_MS = Number(process.env.PORTAL_JSON_TIMEOUT_MS || 180000);
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "portal-ciop";
 const AUTUACOES_URL = process.env.AUTUACOES_API_URL
-  || "https://script.google.com/macros/s/AKfycbylz8scwboPQLeOKWUpw9YqKxomjts1aa8KUwodAuq5IE3T9s7RXd6GJcfMnS9qu6DI/exec";
+  || "";
+if (!AUTUACOES_URL) {
+  console.error("AUTUACOES_URL não configurada: defina a variável de ambiente correspondente (veja README).");
+  process.exit(1);
+}
 const AUTUACOES_DATA_DE = process.env.AUTUACOES_DATA_DE || "2015-01-01";
 const COLECAO = "autuacoesDias";
 const SUB = "linhas";
