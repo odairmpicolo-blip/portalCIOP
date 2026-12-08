@@ -1444,7 +1444,7 @@ async function carregarTcglIcv() {
 
 function agregarTcgl(itens, de, ate) {
   const serie = [];
-  let peso = 0, somaPeso = 0, soma = 0;
+  let peso = 0, somaPeso = 0, soma = 0, semPeso = 0;
   for (const x of itens) {
     const data = String(x.data || "").slice(0, 10);
     if (data < de || data > ate) continue;
@@ -1452,11 +1452,12 @@ function agregarTcgl(itens, de, ate) {
     if (ipv == null) continue;
     serie.push({ data, ipv });
     const pts = Number(x.pontos);
-    if (pts > 0) { peso += pts; somaPeso += ipv * pts; }
+    if (pts > 0) { peso += pts; somaPeso += ipv * pts; } else semPeso++;
     soma += ipv;
   }
   if (!serie.length) return { ipv: null, serie: [], origem: "tcgl" };
-  return { ipv: peso ? somaPeso / peso : soma / serie.length, serie, origem: "tcgl" };
+  /* Se algum dia veio sem pontos, ponderar só os demais distorce a semana: média simples. */
+  return { ipv: peso && !semPeso ? somaPeso / peso : soma / serie.length, serie, origem: "tcgl" };
 }
 
 function agregarLondrisul(payload, de, ate) {
@@ -1467,7 +1468,7 @@ function agregarLondrisul(payload, de, ate) {
   }
   const visto = new Set();
   const serie = [];
-  let peso = 0, somaPeso = 0, somaSimples = 0;
+  let peso = 0, somaPeso = 0, somaSimples = 0, semPeso = 0;
   for (const d of bruto) {
     const data = String(d.data || d.date || "").slice(0, 10);
     if (!data || data < de || data > ate || d.sem_dados || visto.has(data)) continue;
@@ -1479,10 +1480,10 @@ function agregarLondrisul(payload, de, ate) {
     if (pts > 0) {
       peso += pts;
       somaPeso += ipv * pts;
-    }
+    } else semPeso++;
     somaSimples += ipv;
   }
-  const ipv = peso ? (somaPeso / peso) : (serie.length ? somaSimples / serie.length : null);
+  const ipv = peso && !semPeso ? (somaPeso / peso) : (serie.length ? somaSimples / serie.length : null);
   return { ipv, serie, origem: "londrisul" };
 }
 
