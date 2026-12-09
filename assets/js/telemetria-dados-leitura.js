@@ -268,7 +268,7 @@ export async function carregarManifestTelemetria() {
 
 export async function carregarSnapshotTelemetriaJson() {
   let ultimoErro = "";
-  const candidatos = [TELEMETRIA_RECENTE_URL, TELEMETRIA_DADOS_URL];
+  const candidatos = [TELEMETRIA_RECENTE_URL];
   for (const relative of candidatos) {
     const isDumpCompleto = relative.endsWith("dados.json");
     if (isDumpCompleto) {
