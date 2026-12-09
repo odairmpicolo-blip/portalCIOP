@@ -1505,14 +1505,17 @@ function agregarLondrisul(payload, de, ate) {
 }
 
 /* Dias com extração incompleta na origem (CleverReports): fora do ICV para não derrubar a média da semana. */
-const ICV_DIAS_IGNORADOS = new Set(["2026-11-30"]);
+const ICV_DIAS_IGNORADOS = {
+  tcgl: new Set(["2026-11-30", "2026-08-29"]),
+  londrisul: new Set(["2026-11-30", "2026-11-20"])
+};
 
 function agregarIcv(itens, de, ate, origem) {
   const serie = [];
   let somaProg = 0, somaViag = 0, somaSimples = 0;
   for (const x of itens || []) {
     const data = String(x.data || x.date || "").slice(0, 10);
-    if (!data || data < de || data > ate || x.sem_dados || ICV_DIAS_IGNORADOS.has(data)) continue;
+    if (!data || data < de || data > ate || x.sem_dados || ICV_DIAS_IGNORADOS[origem]?.has(data)) continue;
     const icv = toPct(x.icv);
     if (icv == null) continue;
     const prog = Number(x.scheduled_trips ?? x.viagensProgramadas) || 0;
