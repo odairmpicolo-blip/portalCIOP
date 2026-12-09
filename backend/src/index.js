@@ -35,7 +35,7 @@ if (!config.corsOrigins.length) {
 
 app.use(cors((req, callback) => {
     const origin = req.headers.origin;
-    const shareIpv = String(req.path || "").startsWith("/cr0108/share") || String(req.path || "").startsWith("/performance-horas/dia");
+    const shareIpv = String(req.path || "").startsWith("/cr0108/share") || String(req.path || "").startsWith("/performance-horas/");
     if (shareIpv || !origin) {
           callback(null, { origin: true });
           return;
