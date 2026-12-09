@@ -106,12 +106,11 @@
   .kiosk.modo-campanha .ftr{ grid-template-columns:minmax(0,1fr) auto; }
   .kiosk.modo-campanha .ftr-mid{ justify-self:end; }
   .kiosk.modo-campanha .ftr-atual{ display:none; }
-  .kiosk.modo-clima{
-    padding:48px 48px 40px;
-  }
-  .kiosk.modo-clima .hdr,
-  .kiosk.modo-clima .ftr{ display:none; }
-  .kiosk.modo-clima .ciclo{ left:48px; right:48px; bottom:18px; }
+  #slide-tempo .wx{ border-radius:32px; padding-top:18px; box-sizing:border-box; }
+  #slide-tempo .wx-top{ display:none !important; }
+  .kiosk.modo-clima .ftr{ grid-template-columns:minmax(0,1fr) auto; }
+  .kiosk.modo-clima .ftr-mid{ justify-self:end; }
+  .kiosk.modo-clima .ftr-atual{ display:none; }
   .ciclo{
     position:absolute; left:clamp(28px,2.6vw,48px); right:clamp(28px,2.6vw,48px); bottom:8px; height:3px;
     background:rgba(255,255,255,.12); overflow:hidden; z-index:30; border-radius:99px;
@@ -526,7 +525,7 @@
   #slide-tempo .wx-aviso[hidden]{ display:none; }
   #slide-tempo .wx-aviso.is-amber{ background:rgba(245,158,11,.26); border-color:rgba(245,158,11,.65); }
   #slide-tempo .wx-aviso.is-red{ background:rgba(239,68,68,.3); border-color:rgba(239,68,68,.75); }
-  #slide-tempo .wx-trend{ position:relative; height:clamp(60px,8vh,90px); margin-top:4px; }
+  #slide-tempo .wx-trend{ position:relative; height:clamp(34px,4.4vh,52px); margin-top:2px; }
   #slide-tempo .wx-trend svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
   #slide-tempo .wx-hours{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
   #slide-tempo .wx-hour{
@@ -608,8 +607,6 @@
     background:linear-gradient(90deg,#7eb6ff,#f0c27a);
   }
   @media (max-height:820px){
-    .kiosk.modo-clima{ padding:28px 32px 32px; }
-    .kiosk.modo-clima .ciclo{ left:32px; right:32px; bottom:12px; }
     #slide-tempo .wx{ gap:8px; }
     #slide-tempo .wx-temp{ font-size:96px; }
     #slide-tempo .wx-hero-icon{ font-size:60px; }
@@ -632,6 +629,17 @@
     object-fit:contain; object-position:center;
   }
 
+  /* ===== Clima dentro do quadro: distribui a altura e dá acabamento ===== */
+  #slide-tempo .wx{ grid-template-rows:auto auto minmax(0,1fr); gap:14px; padding:18px 18px 18px; }
+  #slide-tempo .wx-hero{ padding-top:4px; }
+  #slide-tempo .wx-lower{ align-items:stretch; }
+  #slide-tempo .wx-side, #slide-tempo .wx-metrics{ justify-content:stretch; }
+  #slide-tempo .wx-side .wx-card, #slide-tempo .wx-metrics .wx-card{ flex:1 1 0; justify-content:center; }
+  #slide-tempo .wx-days-panel{ padding:16px 20px 14px; }
+  #slide-tempo .wx-days{ flex:1 1 auto; justify-content:space-around; }
+  #slide-tempo .wx-glass{ border:1px solid rgba(255,255,255,.14); box-shadow:0 10px 30px rgba(3,10,25,.28), inset 0 1px 0 rgba(255,255,255,.10); border-radius:22px; }
+  #slide-tempo .wx-card-head{ font-weight:600; }
+  #slide-tempo .wx-trend{ height:clamp(40px,5.6vh,64px); }
   /* ===== Capa CIOP ===== */
   .scene{ position:relative; width:100%; height:100%; overflow:hidden; background:#020617; }
   .scene-photo{
@@ -1701,7 +1709,9 @@ function pintarTendenciaClima() {
   const linha = temps.map((t, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(t).toFixed(1)).join(" ");
   const pts = temps.map((t, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="4.5" fill="#fff"/>`).join("");
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <defs><linearGradient id="wxCurvaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7dd3fc" stop-opacity=".38"/><stop offset="1" stop-color="#7dd3fc" stop-opacity="0"/></linearGradient></defs>
+    <path d="${linha} L${X(n - 1).toFixed(1)} ${H} L${X(0).toFixed(1)} ${H} Z" fill="url(#wxCurvaG)"/>
+    <path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     ${pts}</svg>`;
 }
 
