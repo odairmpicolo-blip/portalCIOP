@@ -301,6 +301,8 @@ const POLL_MS = 5000;
 const API_DIA = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/dia";
 const DIA_POLL_MS = 60000;
 let gravadoBanco = 0;
+let serieMemo = [[], [], []];
+let serieMemoDia = "";
 const SLOTS_HORA = 12;
 let horaChart;
 let carregando = false;
@@ -582,6 +584,15 @@ function pintarLinhaHora(hist) {
     serieHora(hist, "late"),
     serieHora(hist, "early")
   ];
+  /* Trava anti-apagão: uma hora que já foi desenhada não some numa renderização seguinte
+     (histórico local vazio, leitura do banco atrasada etc.). Zera só na virada do dia. */
+  if (serieMemoDia !== hist.date) { serieMemo = [[], [], []]; serieMemoDia = hist.date; }
+  series.forEach((arr, k) => {
+    arr.forEach((v, h) => {
+      if (v != null) serieMemo[k][h] = v;
+      else if (serieMemo[k][h] != null) arr[h] = serieMemo[k][h];
+    });
+  });
   const data = {
     labels,
     datasets: [
