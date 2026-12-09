@@ -7,7 +7,7 @@
 
   function brandImgSrc() {
     var dark = document.documentElement.classList.contains("dk-dark");
-    var file = dark ? "portal-ciop-escuro.png" : "portal-ciop-claro.png";
+    var file = dark ? "portal-ciop-escuro.webp" : "portal-ciop-claro.png";
     return window.location.pathname.includes("/pages/")
       ? "../assets/img/" + file + "?v=20261029logo1"
       : "assets/img/" + file + "?v=20261029logo1";

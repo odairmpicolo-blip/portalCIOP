@@ -109,7 +109,7 @@ export const MESES_PORTAL = [
         corClara: "#fef9c3",
         corEscura: "#854d0e",
         gradiente: "linear-gradient(135deg, #f5de7a 0%, #eed15c 100%)",
-        campanhaImg: "assets/img/setembro-amarelo-campanha.png",
+        campanhaImg: "assets/img/setembro-amarelo-campanha.webp",
         lacoImg: "assets/img/lacos/laco-setembro.png"
     },
     {
@@ -131,7 +131,7 @@ export const MESES_PORTAL = [
         corClara: "#e0f2fe",
         corEscura: "#1e3a8a",
         gradiente: "linear-gradient(135deg, #f8fcff 0%, #e0f2fe 100%)",
-        campanhaImg: "assets/img/novembro-azul-campanha.png",
+        campanhaImg: "assets/img/novembro-azul-campanha.webp",
         lacoImg: "assets/img/lacos/laco-novembro.png"
     },
     {
@@ -142,7 +142,7 @@ export const MESES_PORTAL = [
         corClara: "#fecaca",
         corEscura: "#991b1b",
         gradiente: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
-        campanhaImg: "assets/img/dezembro-vermelho-campanha.png",
+        campanhaImg: "assets/img/dezembro-vermelho-campanha.webp",
         lacoImg: "assets/img/lacos/laco-dezembro.png"
     }
 ];

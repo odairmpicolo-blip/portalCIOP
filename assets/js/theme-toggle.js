@@ -100,7 +100,7 @@ function dkIsKioskPage() {
     html.setAttribute("data-dk-resolved", dark ? "dark" : "light");
     var script = document.currentScript;
     var imgBase = script && script.src ? new URL("../img/", script.src).href : "assets/img/";
-    ["portal-ciop-claro.png", "portal-ciop-escuro.png"].forEach(function (file) {
+    ["portal-ciop-claro.png", "portal-ciop-escuro.webp"].forEach(function (file) {
       var link = document.createElement("link");
       link.rel = "preload";
       link.as = "image";
@@ -144,7 +144,7 @@ function dkIsKioskPage() {
 
 var DK_KEY = "dk-theme";
 var DK_BRAND_LIGHT = "portal-ciop-claro.png";
-var DK_BRAND_DARK = "portal-ciop-escuro.png";
+var DK_BRAND_DARK = "portal-ciop-escuro.webp";
 var DK_BRAND_VER = "v=20261029logo1";
 var DK_AUTO_TIMER = null;
 
