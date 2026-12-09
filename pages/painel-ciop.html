@@ -957,6 +957,11 @@
               <b class="wx-v" id="wxPorSol">Pôr —</b>
               <span class="wx-sub" id="wxNascer">Nascer —</span>
             </div>
+            <div class="wx-card wx-glass">
+              <span class="wx-k">Índice UV</span>
+              <b class="wx-v" id="wxUv">—</b>
+              <span class="wx-sub" id="wxUvNivel">máximo previsto hoje</span>
+            </div>
           </div>
           <div class="wx-days-panel wx-glass">
             <h2 class="wx-card-head">Próximos 7 dias</h2>
@@ -1010,7 +1015,7 @@
 const PARAMS = new URLSearchParams(location.search);
 const TCGL_IPV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/ipv?token=" + encodeURIComponent("IPV@2026");
 const TCGL_ICV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/icv?token=" + encodeURIComponent("IPV@2026");
-const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=8";
+const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum,uv_index_max&timezone=America%2FSao_Paulo&forecast_days=8";
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DIAS_ABREV = ["dom","seg","ter","qua","qui","sex","sáb"];
 const DIAS_NOME = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
@@ -1813,6 +1818,14 @@ function pintarClima(data) {
   if (chuvaNota) chuvaNota.textContent = "volume previsto hoje";
   document.getElementById("wxPressao").textContent = climaTexto(cur.pressure_msl, "hPa");
   pintarSol(daily);
+  const uv = climaNumero(daily.uv_index_max?.[0]);
+  const uvEl = document.getElementById("wxUv");
+  if (uvEl) {
+    uvEl.textContent = uv == null ? "—" : String(uv);
+    const nivel = uv == null ? "máximo previsto hoje"
+      : (uv >= 11 ? "Extremo" : uv >= 8 ? "Muito alto" : uv >= 6 ? "Alto" : uv >= 3 ? "Moderado" : "Baixo") + " · máximo hoje";
+    document.getElementById("wxUvNivel").textContent = nivel;
+  }
   climaOkEm = new Date();
   marcarFonteClima("ok");
   atualizarStatus();
