@@ -92,6 +92,36 @@ export async function coletarAgora() {
   return { data, slot };
 }
 
+/**
+ * Repasse público da API do mapa. O navegador chama AQUI e não a origem, então a chave da
+ * origem não precisa mais estar nas páginas. Cache de 15 s por instância; se a origem falhar,
+ * serve a última resposta por até 5 min.
+ */
+let mapaCache = { ts: 0, payload: null };
+router.get("/mapa", asyncHandler(async (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const agora = Date.now();
+  if (mapaCache.payload && agora - mapaCache.ts < 15000) return res.json(mapaCache.payload);
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const sep = config.performanceMapaApi.includes("?") ? "&" : "?";
+      const r = await fetch(config.performanceMapaApi + sep + "t=" + agora, { signal: ctl.signal, headers: { "Cache-Control": "no-store" } });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const payload = await r.json();
+      if (!payload || payload.ok === false) throw new Error("API inválida");
+      mapaCache = { ts: agora, payload };
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.warn("performance-horas: repasse do mapa falhou:", err.message);
+    if (!mapaCache.payload || agora - mapaCache.ts > 5 * 60 * 1000) throw new HttpError(502, "API do mapa indisponível", "MAPA_INDISPONIVEL");
+  }
+  res.json(mapaCache.payload);
+}));
+
 router.get("/dia", asyncHandler(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const hoje = dataESlotSP().data;

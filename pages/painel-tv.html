@@ -1681,7 +1681,7 @@ const LIVE = (function () {
   /* Fonte de TEMPO REAL (a mesma da página Performance em Tempo Real): API do mapa, sem login,
      indicador da garagem TCGL. Vem primeiro; AWS/arquivo ficam de reserva. */
   const MAPA = {
-    url: "https://londrisul.online/relatorios/mapa/api.php?chave=" + encodeURIComponent("Pontualidade@2026"),
+    url: "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/mapa?v=1",
     timeoutMs: 8000
   };
   async function buscarPerformanceMapa() {

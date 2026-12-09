@@ -178,7 +178,7 @@ import {
   serieDoDia, ultimoPonto, horasCapturadas
 } from "../assets/js/performance-horas-store.js";
 
-const API = "https://londrisul.online/relatorios/mapa/api.php?chave=" + encodeURIComponent("Pontualidade@2026");
+const API = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/mapa?v=1";
 const CORES = ["#0b3a8a", "#e44a1c", "#0f766e", "#7c3aed", "#b45309", "#0369a1", "#be185d"];
 const NOMES = { ok: "No horário", late: "Atrasado", early: "Adiantado", total: "Total", tcgl: "TCGL", ls: "LondriSul" };
 const fmtPct = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%");

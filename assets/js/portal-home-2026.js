@@ -508,7 +508,7 @@
     else if (stats.parentNode !== copy) copy.appendChild(stats);
   }
 
-  var PERF_API = "https://londrisul.online/relatorios/mapa/api.php?chave=" + encodeURIComponent("Pontualidade@2026");
+  var PERF_API = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/mapa?v=1";
   var perfTimer = 0;
   function fmtPct(v) {
     var n = Number(v);
