@@ -1,5 +1,5 @@
 /**
- * Importa abas Clever, TCGL e FleetBus da planilha Google → assets/data/telemetria/dados.json
+ * Importa abas Clever, TCGL e FleetBus da planilha Google → assets/data/telemetria/recente.json (últimos 60 dias)
  *
  * Uso (XLSX exportado do Google — Arquivo → Fazer download → Excel):
  *   node scripts/importar-telemetria-planilha-google.mjs --arquivo ~/Downloads/planilha.xlsx
@@ -162,9 +162,29 @@ async function main() {
     dados
   };
 
+  // O navegador só lê o recorte recente (o dump completo, ~30 MB, não é mais publicado).
+  const RECORTE_DIAS = 60;
+  const corte = new Date(Date.now() - RECORTE_DIAS * 86400000).toISOString().slice(0, 10);
+  const dadosRecentes = dados.filter((d) => d.data_iso >= corte);
+  const datasRecentes = [...new Set(dadosRecentes.map((d) => d.data_iso))].sort();
+  const recente = {
+    atualizadoEm,
+    origem: snapshot.origem,
+    planilhaId: opts.sheetId,
+    fontes: ["clever", "tcgl", "fleetbus"],
+    recorte_dias: RECORTE_DIAS,
+    total: dadosRecentes.length,
+    total_clever: dadosRecentes.filter((d) => d.fonte === "clever").length,
+    total_tcgl: dadosRecentes.filter((d) => d.fonte === "tcgl").length,
+    total_fleetbus: dadosRecentes.filter((d) => d.fonte === "fleetbus").length,
+    data_de: datasRecentes[0] || null,
+    data_ate: datasRecentes[datasRecentes.length - 1] || null,
+    dados: dadosRecentes
+  };
+
   const manifest = {
     atualizadoEm,
-    arquivo: "dados.json",
+    arquivo: "recente.json",
     origem: snapshot.origem,
     total: dados.length,
     total_clever: clever.length,
@@ -174,13 +194,13 @@ async function main() {
     data_ate: snapshot.data_ate
   };
 
-  fs.writeFileSync(path.join(OUT_DIR, "dados.json"), JSON.stringify(snapshot) + "\n");
+  fs.writeFileSync(path.join(OUT_DIR, "recente.json"), JSON.stringify(recente) + "\n");
   fs.writeFileSync(path.join(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
   console.log(`Clever:   ${clever.length} registro(s)`);
   console.log(`TCGL:     ${tcgl.length} registro(s)`);
   console.log(`FleetBus: ${fleetbus.length} registro(s)`);
-  console.log(`Total:    ${dados.length} → ${OUT_DIR}/dados.json`);
+  console.log(`Total:    ${dados.length} → ${OUT_DIR}/recente.json (${dadosRecentes.length} dos ${dados.length} registros)`);
   if (datas.length) console.log(`Período: ${datas[0]} a ${datas[datas.length - 1]}`);
 }
 

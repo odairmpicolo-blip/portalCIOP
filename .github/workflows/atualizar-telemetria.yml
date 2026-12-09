@@ -38,5 +38,5 @@ jobs:
           PORTAL_ROOT: ${{ github.workspace }}
         run: node scripts/importar-telemetria-planilha-google.mjs
 
-      - name: Publicar dados.json atualizado
-        run: bash scripts/ci-git-commit-push.sh "Atualiza telemetria JSON (Clever + TCGL + FleetBus)" assets/data/telemetria/dados.json assets/data/telemetria/manifest.json
+      - name: Publicar recente.json atualizado
+        run: bash scripts/ci-git-commit-push.sh "Atualiza telemetria JSON (Clever + TCGL + FleetBus)" assets/data/telemetria/recente.json assets/data/telemetria/manifest.json
