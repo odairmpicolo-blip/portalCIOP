@@ -520,6 +520,14 @@
     font-size:18px; font-weight:500; letter-spacing:.08em; text-transform:uppercase;
     color:var(--wx-muted);
   }
+  #slide-tempo .wx-band-head{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  #slide-tempo .wx-band-head .wx-card-head{ margin-bottom:8px; }
+  #slide-tempo .wx-aviso{ font-size:20px; font-weight:600; padding:6px 16px; border-radius:999px; background:rgba(34,197,94,.22); border:1px solid rgba(34,197,94,.5); color:var(--wx-ink); }
+  #slide-tempo .wx-aviso[hidden]{ display:none; }
+  #slide-tempo .wx-aviso.is-amber{ background:rgba(245,158,11,.26); border-color:rgba(245,158,11,.65); }
+  #slide-tempo .wx-aviso.is-red{ background:rgba(239,68,68,.3); border-color:rgba(239,68,68,.75); }
+  #slide-tempo .wx-trend{ position:relative; height:clamp(60px,8vh,90px); margin-top:4px; }
+  #slide-tempo .wx-trend svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
   #slide-tempo .wx-hours{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px; }
   #slide-tempo .wx-hour{
     min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -929,8 +937,12 @@
           </div>
         </section>
         <section class="wx-band wx-glass" aria-label="Próximas horas">
-          <h2 class="wx-card-head">Próximas horas</h2>
+          <div class="wx-band-head">
+            <h2 class="wx-card-head">Próximas horas</h2>
+            <span class="wx-aviso" id="wxAviso" hidden></span>
+          </div>
           <div class="wx-hours" id="wxHoras"></div>
+          <div class="wx-trend" id="wxTrend" aria-label="Temperatura e chuva nas próximas horas"></div>
         </section>
         <section class="wx-lower">
           <div class="wx-side">
@@ -944,6 +956,11 @@
               <span class="wx-k">Sol</span>
               <b class="wx-v" id="wxPorSol">Pôr —</b>
               <span class="wx-sub" id="wxNascer">Nascer —</span>
+            </div>
+            <div class="wx-card wx-glass">
+              <span class="wx-k">Índice UV</span>
+              <b class="wx-v" id="wxUv">—</b>
+              <span class="wx-sub" id="wxUvNivel">máximo previsto hoje</span>
             </div>
           </div>
           <div class="wx-days-panel wx-glass">
@@ -998,7 +1015,7 @@
 const PARAMS = new URLSearchParams(location.search);
 const TCGL_IPV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/ipv?token=" + encodeURIComponent("IPV@2026");
 const TCGL_ICV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/icv?token=" + encodeURIComponent("IPV@2026");
-const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum&timezone=America%2FSao_Paulo&forecast_days=8";
+const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum,uv_index_max&timezone=America%2FSao_Paulo&forecast_days=8";
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DIAS_ABREV = ["dom","seg","ter","qua","qui","sex","sáb"];
 const DIAS_NOME = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
@@ -1487,12 +1504,15 @@ function agregarLondrisul(payload, de, ate) {
   return { ipv, serie, origem: "londrisul" };
 }
 
+/* Dias com extração incompleta na origem (CleverReports): fora do ICV para não derrubar a média da semana. */
+const ICV_DIAS_IGNORADOS = new Set(["2026-11-30"]);
+
 function agregarIcv(itens, de, ate, origem) {
   const serie = [];
   let somaProg = 0, somaViag = 0, somaSimples = 0;
   for (const x of itens || []) {
     const data = String(x.data || x.date || "").slice(0, 10);
-    if (!data || data < de || data > ate || x.sem_dados) continue;
+    if (!data || data < de || data > ate || x.sem_dados || ICV_DIAS_IGNORADOS.has(data)) continue;
     const icv = toPct(x.icv);
     if (icv == null) continue;
     const prog = Number(x.scheduled_trips ?? x.viagensProgramadas) || 0;
@@ -1645,6 +1665,41 @@ function pintarHorasClima() {
       <span class="wx-hour-temp">${h.temp != null && Number.isFinite(Number(h.temp)) ? Math.round(h.temp) + "°" : "—"}</span>
     </div>`;
   }).join("");
+  pintarTendenciaClima();
+}
+
+/* Faixa de aviso (próximas horas) + curva de temperatura com barras de chuva alinhadas às colunas. */
+function pintarTendenciaClima() {
+  const aviso = document.getElementById("wxAviso");
+  const el = document.getElementById("wxTrend");
+  const hs = climaHoras || [];
+  if (!aviso || !el) return;
+  if (!hs.length) { aviso.hidden = true; el.innerHTML = ""; return; }
+
+  const prob = (h) => (Number.isFinite(Number(h.rain)) ? Number(h.rain) : 0);
+  const tempest = hs.find((h) => [95, 96, 99].includes(Number(h.code)));
+  const chuva = hs.find((h) => prob(h) >= 60);
+  const maxProb = Math.max(...hs.map(prob));
+  let cls = "", txt = "Sem chuva relevante nas próximas horas";
+  if (tempest) { cls = "is-red"; txt = "Tempestade prevista às " + tempest.label; }
+  else if (chuva) { cls = "is-amber"; txt = "Chuva provável a partir das " + chuva.label + " (" + prob(chuva) + "%)"; }
+  else if (maxProb >= 30) { cls = "is-amber"; txt = "Chuva isolada possível (até " + maxProb + "%)"; }
+  aviso.className = "wx-aviso" + (cls ? " " + cls : "");
+  aviso.textContent = txt;
+  aviso.hidden = false;
+
+  const temps = hs.map((h) => Number(h.temp));
+  if (temps.some((t) => !Number.isFinite(t))) { el.innerHTML = ""; return; }
+  const W = 800, H = 100, topo = 16, base = 8;
+  const mn = Math.min(...temps), mx = Math.max(...temps), r = mx - mn || 1;
+  const n = hs.length;
+  const X = (i) => ((i + 0.5) / n) * W;
+  const Y = (t) => topo + (1 - (t - mn) / r) * (H - 2 * topo);
+  const linha = temps.map((t, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(t).toFixed(1)).join(" ");
+  const pts = temps.map((t, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="4.5" fill="#fff"/>`).join("");
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <path d="${linha}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    ${pts}</svg>`;
 }
 
 function dataCurtaIso(iso) {
@@ -1766,6 +1821,14 @@ function pintarClima(data) {
   if (chuvaNota) chuvaNota.textContent = "volume previsto hoje";
   document.getElementById("wxPressao").textContent = climaTexto(cur.pressure_msl, "hPa");
   pintarSol(daily);
+  const uv = climaNumero(daily.uv_index_max?.[0]);
+  const uvEl = document.getElementById("wxUv");
+  if (uvEl) {
+    uvEl.textContent = uv == null ? "—" : String(uv);
+    const nivel = uv == null ? "máximo previsto hoje"
+      : (uv >= 11 ? "Extremo" : uv >= 8 ? "Muito alto" : uv >= 6 ? "Alto" : uv >= 3 ? "Moderado" : "Baixo") + " · máximo hoje";
+    document.getElementById("wxUvNivel").textContent = nivel;
+  }
   climaOkEm = new Date();
   marcarFonteClima("ok");
   atualizarStatus();
