@@ -298,6 +298,9 @@ const HIST_KEY = "ciop-mapa-pontualidade-horas-v1";
 const DIAS_KEY = "ciop-mapa-pontualidade-dias-v1";
 const CORES = { ok: "#22c55e", late: "#fbbf24", early: "#ef4444" };
 const POLL_MS = 5000;
+const API_DIA = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/dia";
+const DIA_POLL_MS = 60000;
+let gravadoBanco = 0;
 const SLOTS_HORA = 12;
 let horaChart;
 let carregando = false;
@@ -558,7 +561,7 @@ function textoHist(hist) {
     return "Sem histórico neste dia. As barras são a leitura de agora; o gráfico só marca horas já gravadas, sem completar lacunas.";
   }
   const hm = typeof ini === "number" ? horaMinutoSP(ini) : String(ini.hora).padStart(2, "0") + ":00";
-  return "Histórico disponível a partir de " + hm + ".";
+  return (gravadoBanco ? "Dia gravado no banco · " + gravadoBanco + " leituras · desde " : "Histórico disponível a partir de ") + hm + ".";
 }
 function setChartStatus(msg, isError) {
   const el = document.getElementById("chartStatus");
@@ -672,7 +675,31 @@ async function carregar() {
     carregando = false;
   }
 }
+/* Dia gravado no banco (AWS): traz as leituras de antes de abrir a página e de outros computadores. */
+async function carregarDiaBanco() {
+  try {
+    const res = await fetch(API_DIA + "?data=" + encodeURIComponent(hojeSP()), { cache: "no-store" });
+    if (!res.ok) return;
+    const j = await res.json();
+    if (!j || !j.ok || !Array.isArray(j.pontos)) return;
+    const hist = lerHist();
+    j.pontos.forEach((p) => {
+      const slot = String(p.slot);
+      const ponto = { ok: p.ok, late: p.late, early: p.early, tcgl: p.tcgl, ls: p.ls, ts: p.ts };
+      hist.minutos = hist.minutos || {};
+      hist.minutos[slot] = ponto;
+      hist.horas = hist.horas || {};
+      const h = String(Math.floor(p.slot / SLOTS_HORA));
+      if (!hist.horas[h] || Number(hist.horas[h].ts || 0) <= p.ts) hist.horas[h] = ponto;
+    });
+    gravadoBanco = j.pontos.length;
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (_) {}
+    pintarLinhaHora(hist);
+  } catch (_) {}
+}
 pintarLinhaHora(lerHist());
+carregarDiaBanco();
+setInterval(carregarDiaBanco, DIA_POLL_MS);
 carregar();
 setInterval(carregar, POLL_MS);
 setInterval(pintarStamp, 1000);

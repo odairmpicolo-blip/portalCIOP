@@ -23,6 +23,7 @@ export const config = {
     relatoriosS3Bucket: process.env.RELATORIOS_S3_BUCKET || "",
     performanceS3Bucket: process.env.PERFORMANCE_S3_BUCKET || "",
     performanceS3Key: process.env.PERFORMANCE_S3_KEY || "performance.json",
+    performanceMapaApi: process.env.PERFORMANCE_MAPA_API || "https://londrisul.online/relatorios/mapa/api.php?chave=Pontualidade%402026",
     performanceS3Region: process.env.PERFORMANCE_S3_REGION || process.env.AWS_REGION || process.env.DSQL_REGION || "sa-east-1",
     relatoriosS3Region: process.env.RELATORIOS_S3_REGION || process.env.AWS_REGION || process.env.DSQL_REGION || "sa-east-1",
     incidentesS3Bucket: process.env.INCIDENTES_STATE_S3_BUCKET || "",
