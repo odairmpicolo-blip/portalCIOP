@@ -293,6 +293,26 @@ Resources:
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Bus2ProxyApiId}/*/*
 
+  # Grava a pontualidade em tempo real a cada 5 min, sem depender de alguém abrir a página.
+  PerformanceHorasSchedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: portal-ciop-performance-horas
+      Description: Coleta a pontualidade em tempo real e grava em performance_amostras
+      ScheduleExpression: rate(5 minutes)
+      State: ENABLED
+      Targets:
+        - Id: portal-api
+          Arn: !GetAtt PortalApiFunction.Arn
+
+  PerformanceHorasSchedulePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PortalApiFunction
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt PerformanceHorasSchedule.Arn
+
 Outputs:
   FunctionName:
     Value: !Ref PortalApiFunction

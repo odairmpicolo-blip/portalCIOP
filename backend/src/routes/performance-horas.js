@@ -83,6 +83,15 @@ async function coletarSeFaltar() {
   return coletando;
 }
 
+/** Chamado pelo agendamento (EventBridge, a cada 5 min): grava mesmo sem ninguém na página. */
+export async function coletarAgora() {
+  await garantirTabela();
+  ultimaTentativa = 0;
+  await coletarSeFaltar();
+  const { data, slot } = dataESlotSP();
+  return { data, slot };
+}
+
 router.get("/dia", asyncHandler(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const hoje = dataESlotSP().data;
