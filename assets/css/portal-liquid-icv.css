@@ -16,7 +16,7 @@
     position: fixed !important;
     inset: 0 !important;
     z-index: -2 !important;
-    background: #14273a url("../img/portal-londrina-fundo.png") center bottom / cover no-repeat !important;
+    background: #14273a url("../img/portal-londrina-fundo.webp") center bottom / cover no-repeat !important;
     opacity: 1 !important;
   }
 

@@ -681,6 +681,56 @@
   /* Previsão do tempo */
   .tv-forecast-days{ gap:var(--gut); }
   .tv-forecast-day{ background:var(--glass-box); border-color:var(--hairline); border-radius:var(--r-box); padding:clamp(12px,1.8vh,22px) 10px; }
+  .tv-card-weather .tv-badges{ position:relative; z-index:3; }
+  .tv-curva{ flex:1 1 auto; min-width:0; align-self:center; height:clamp(70px,9vh,100px); margin-left:clamp(10px,2vw,40px); margin-right:clamp(120px,10vw,220px); position:relative; z-index:1; }
+  .tv-curva-pt{ position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#fff; box-shadow:0 0 10px rgba(255,255,255,.7); }
+  .tv-curva-pt b{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); font-size:clamp(15px,1.3vw,22px); font-weight:800; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.5); }
+  .tv-curva-pt:nth-of-type(2) b{ bottom:auto; top:16px; }
+  .tv-curva svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .tv-card-weather .tv-hero{ font-size:clamp(64px,7.2vw,128px); }
+  .tv-card-weather .tv-hero-row{ margin-top:0; }
+  .tv-card-weather .tv-chips{ margin-top:clamp(6px,1vh,12px); }
+  .tv-card-weather .tv-chart-head{ margin-top:clamp(6px,1vh,12px); margin-bottom:4px; }
+  .tv-card-weather .tv-chip{ gap:2px; justify-content:center; }
+  .tv-card-weather .tv-chips{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(10px,1.1vw,18px); }
+  .tv-card-weather .tv-chip{ padding:clamp(10px,1.5vh,18px) clamp(12px,1.2vw,18px); }
+  .tv-card-weather .tv-chip-value{ font-size:clamp(26px,2.9vw,48px); }
+  .tv-card-weather .tv-chip-value-sm{ font-size:clamp(17px,1.7vw,28px); line-height:1.25; white-space:normal; }
+  .tv-wx-alert{
+    position:relative; z-index:1; margin-top:clamp(8px,1.1vh,14px);
+    padding:clamp(6px,.9vh,12px) clamp(14px,1.4vw,22px); border-radius:var(--r-box,14px);
+    font-size:clamp(14px,1.3vw,22px); font-weight:800; display:flex; align-items:center; gap:12px;
+    border:1px solid var(--hairline); background:rgba(255,255,255,.06);
+  }
+  .tv-wx-alert[hidden]{ display:none; }
+  .tv-wx-alert-green{ border-color:rgba(34,197,94,.45); background:rgba(34,197,94,.14); }
+  .tv-wx-alert-amber{ border-color:rgba(245,158,11,.6); background:rgba(245,158,11,.18); }
+  .tv-wx-alert-red{ border-color:rgba(239,68,68,.7); background:rgba(239,68,68,.22); }
+  .tv-hours{ position:relative; z-index:1; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:clamp(8px,.9vw,14px); margin-bottom:clamp(4px,.8vh,10px); }
+  .tv-hour{
+    background:var(--glass-box); border:1px solid var(--hairline); border-radius:var(--r-box,14px);
+    padding:clamp(5px,.8vh,10px) 6px; display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center;
+  }
+  .tv-hour-agora{ border-color:var(--weather); box-shadow:0 0 18px var(--weather-glow); }
+  .tv-hour-h{ font-size:clamp(12px,1.05vw,17px); font-weight:800; color:var(--muted-2); text-transform:uppercase; letter-spacing:.05em; }
+  .tv-hour-icon.tv-wx{ font-size:clamp(22px,2vw,32px); }
+  .tv-hour-t{ font-size:clamp(18px,1.8vw,30px); font-weight:900; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .tv-hour-r{ font-size:clamp(11px,.95vw,15px); font-weight:800; color:#e0f2fe; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+  .tv-hour-r-baixa{ color:rgba(226,234,250,.65); font-weight:700; }
+  .tv-card-weather .tv-forecast-days{ flex:1 1 auto; min-height:0; margin-top:0; }
+  .tv-card-weather .tv-forecast-day{ justify-content:center; gap:clamp(2px,.5vh,6px); padding:clamp(6px,1vh,12px) 8px; min-height:0; }
+  .tv-card-weather .tv-forecast-day-name{ font-size:clamp(13px,1.2vw,19px); color:var(--ink); }
+  .tv-forecast-day-data{ font-size:clamp(11px,.9vw,14px); color:var(--muted-2); font-weight:700; margin-top:-4px; }
+  .tv-card-weather .tv-forecast-day-icon.tv-wx{ font-size:clamp(28px,2.8vw,44px); }
+  .tv-card-weather .tv-forecast-day-max{ font-size:clamp(22px,2.3vw,38px); }
+  .tv-card-weather .tv-forecast-day-min{ font-size:clamp(15px,1.4vw,22px); }
+  .tv-card-weather .tv-forecast-day-rain{ font-size:clamp(13px,1.2vw,19px); }
+  .tv-forecast-day-bar{ width:70%; height:6px; border-radius:99px; background:rgba(255,255,255,.1); position:relative; }
+  .tv-forecast-day-bar i{ position:absolute; top:0; bottom:0; border-radius:99px; background:linear-gradient(90deg,#38bdf8,#f59e0b); }
+  @media (max-width:900px){
+    .tv-card-weather .tv-chips{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .tv-hours{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
 
   /* Telas baixas (768p ou menos): compacta sem cortar */
   @media (max-height:800px){
@@ -938,13 +988,21 @@
               <div class="tv-hero-label" id="tempoHojeLabel">Hoje · --</div>
               <div class="tv-trend" id="tempoHojeMinMax">Máx --° · Mín --°</div>
             </div>
+            <div class="tv-curva" id="tempoCurva" aria-label="Temperatura nas próximas 24 horas"></div>
           </div>
           <div class="tv-chips">
             <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Sensação</span><span class="tv-chip-value" id="tempoSensacao">--°</span></div>
             <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Umidade</span><span class="tv-chip-value" id="tempoUmidade">--%</span></div>
             <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Vento</span><span class="tv-chip-value" id="tempoVento">-- km/h</span></div>
             <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Chance de chuva</span><span class="tv-chip-value" id="tempoChuva">--%</span></div>
+            <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Índice UV</span><span class="tv-chip-value" id="tempoUv">--</span></div>
+            <div class="tv-chip tv-chip-tcgl"><span class="tv-chip-label">Sol</span><span class="tv-chip-value tv-chip-value-sm" id="tempoSol">--</span></div>
           </div>
+          <div class="tv-wx-alert" id="tempoAlerta" hidden></div>
+          <div class="tv-chart-head">
+            <div class="tv-chart-title">Próximas horas</div>
+          </div>
+          <div class="tv-hours" id="tempoHoras"></div>
           <div class="tv-chart-head">
             <div class="tv-chart-title">Próximos dias</div>
           </div>
@@ -1633,7 +1691,7 @@ const LIVE = (function () {
   /* Fonte de TEMPO REAL (a mesma da página Performance em Tempo Real): API do mapa, sem login,
      indicador da garagem TCGL. Vem primeiro; AWS/arquivo ficam de reserva. */
   const MAPA = {
-    url: "https://londrisul.online/relatorios/mapa/api.php?chave=" + encodeURIComponent("Pontualidade@2026"),
+    url: "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/performance-horas/mapa?v=1",
     timeoutMs: 8000
   };
   async function buscarPerformanceMapa() {
@@ -1866,9 +1924,84 @@ const LIVE = (function () {
    Módulo Previsão do Tempo
 ============================================================ */
 const WEATHER = (function () {
-  const URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=6`;
+  const URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=6`;
   const REFRESH_MS = 15 * 60 * 1000;
   const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+  /* Hora atual em São Paulo como "AAAA-MM-DDTHH:00" (mesmo formato do hourly da API). */
+  function horaAtualSP() {
+    const p = {};
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false })
+      .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    return `${p.year}-${p.month}-${p.day}T${String(Number(p.hour) % 24).padStart(2, "0")}:00`;
+  }
+
+  /* Próximas horas (8 faixas de 2 h) + faixa de alerta de chuva nas próximas 12 h. */
+  function renderHoras(data) {
+    const h = data?.hourly || {};
+    const cont = document.getElementById("tempoHoras");
+    const alerta = document.getElementById("tempoAlerta");
+    if (!cont || !alerta) return;
+    const tempos = h.time || [];
+    const i0 = tempos.findIndex((t) => t >= horaAtualSP());
+    if (i0 < 0) { cont.innerHTML = ""; alerta.hidden = true; return; }
+
+    let html = "";
+    for (let k = 0; k < 8; k++) {
+      const i = i0 + k * 2;
+      if (i >= tempos.length) break;
+      const hora = String(tempos[i]).slice(11, 13) + "h";
+      const t = h.temperature_2m?.[i];
+      const r = h.precipitation_probability?.[i] ?? 0;
+      html += `
+        <div class="tv-hour${k === 0 ? " tv-hour-agora" : ""}">
+          <span class="tv-hour-h">${k === 0 ? "Agora" : hora}</span>
+          ${climaSvg(h.weather_code?.[i], "tv-hour-icon", h.is_day?.[i] === 1)}
+          <span class="tv-hour-t">${t != null ? Math.round(t) + "°" : "--"}</span>
+          <span class="tv-hour-r${r < 20 ? " tv-hour-r-baixa" : ""}">💧 ${r}%</span>
+        </div>`;
+    }
+    cont.innerHTML = html;
+
+    let tempestade = null, chuva = null, maxProb = 0;
+    for (let i = i0; i < Math.min(i0 + 12, tempos.length); i++) {
+      const r = h.precipitation_probability?.[i] ?? 0;
+      const c = h.weather_code?.[i];
+      maxProb = Math.max(maxProb, r);
+      if (tempestade == null && (c === 95 || c === 96 || c === 99)) tempestade = i;
+      if (chuva == null && r >= 60) chuva = i;
+    }
+    const hh = (i) => String(tempos[i]).slice(11, 13) + "h";
+    let cls = "green", txt = "☀️ Sem previsão relevante de chuva nas próximas 12 horas";
+    if (tempestade != null) { cls = "red"; txt = `⛈️ Atenção: tempestade com raios prevista por volta das ${hh(tempestade)}`; }
+    else if (chuva != null) { cls = "amber"; txt = `☔ Chuva provável a partir das ${hh(chuva)} (até ${maxProb}% de chance)`; }
+    else if (maxProb >= 30) { cls = "amber"; txt = `🌦️ Possibilidade de chuva isolada nas próximas 12 horas (até ${maxProb}%)`; }
+    alerta.className = "tv-wx-alert tv-wx-alert-" + cls;
+    alerta.textContent = txt;
+    alerta.hidden = false;
+  }
+
+  /* Curva de temperatura das próximas 24 h (SVG simples, marca o pico e o vale). */
+  function renderCurva(data) {
+    const el = document.getElementById("tempoCurva");
+    const h = data?.hourly || {};
+    if (!el) return;
+    const i0 = (h.time || []).findIndex((t) => t >= horaAtualSP());
+    const v = i0 < 0 ? [] : (h.temperature_2m || []).slice(i0, i0 + 25);
+    if (v.length < 6 || v.some((x) => x == null)) { el.innerHTML = ""; return; }
+    const W = 600, H = 120, pad = 22;
+    const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1;
+    const pt = (x, i) => [(i / (v.length - 1)) * W, pad + (1 - (x - mn) / r) * (H - 2 * pad)];
+    const pts = v.map(pt);
+    const linha = pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+    const iMax = v.indexOf(mx), iMin = v.indexOf(mn);
+    const marca = (i, txt, cima) => `<span class="tv-curva-pt" style="left:${(pts[i][0] / W * 100).toFixed(1)}%;top:${(pts[i][1] / H * 100).toFixed(1)}%"><b>${txt}</b></span>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs><linearGradient id="curvaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>
+      <path d="${linha} L${W} ${H} L0 ${H} Z" fill="url(#curvaG)"/>
+      <path d="${linha}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>${marca(iMax, Math.round(mx) + "°", true)}${iMin !== iMax ? marca(iMin, Math.round(mn) + "°", false) : ""}`;
+  }
 
   async function carregar() {
     try {
@@ -1915,9 +2048,22 @@ const WEATHER = (function () {
       document.getElementById("tempoUmidade").textContent = cur.relative_humidity_2m != null ? Math.round(cur.relative_humidity_2m) + "%" : "--";
       document.getElementById("tempoVento").textContent = cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) + " km/h" : "--";
       document.getElementById("tempoChuva").textContent = (daily.precipitation_probability_max?.[0] ?? 0) + "%";
+      const uv = daily.uv_index_max?.[0];
+      const uvEl = document.getElementById("tempoUv");
+      uvEl.textContent = uv != null ? Math.round(uv) + " · " + (uv >= 11 ? "Extremo" : uv >= 8 ? "Muito alto" : uv >= 6 ? "Alto" : uv >= 3 ? "Moderado" : "Baixo") : "--";
+      uvEl.style.fontSize = uv != null ? "clamp(18px,1.9vw,30px)" : "";
+      const nasc = daily.sunrise?.[0], poente = daily.sunset?.[0];
+      document.getElementById("tempoSol").innerHTML = (nasc && poente)
+        ? `↑ ${String(nasc).slice(11, 16)}<br>↓ ${String(poente).slice(11, 16)}` : "--";
+      renderHoras(data);
+      renderCurva(data);
 
       const dias = daily.time || [];
       const cont = document.getElementById("tempoDias");
+      const mins = (daily.temperature_2m_min || []).filter((v) => v != null);
+      const maxs = (daily.temperature_2m_max || []).filter((v) => v != null);
+      const gMin = Math.min(...mins), gMax = Math.max(...maxs);
+      const escala = (v) => (gMax > gMin ? ((v - gMin) / (gMax - gMin)) * 100 : 0);
       let html = "";
       for (let i = 1; i < Math.min(dias.length, 6); i++) {
         const d = new Date(dias[i] + "T12:00:00");
@@ -1929,9 +2075,11 @@ const WEATHER = (function () {
         html += `
           <div class="tv-forecast-day">
             <span class="tv-forecast-day-name">${nomeDia}</span>
+            <span class="tv-forecast-day-data">${dias[i].slice(8, 10)}/${dias[i].slice(5, 7)}</span>
             ${climaSvg(codD, "tv-forecast-day-icon")}
             <span class="tv-forecast-day-max">${maxD != null ? Math.round(maxD) + "°" : "--"}</span>
             <span class="tv-forecast-day-min">${minD != null ? Math.round(minD) + "°" : "--"}</span>
+            ${(maxD != null && minD != null) ? `<span class="tv-forecast-day-bar"><i style="left:${escala(minD).toFixed(0)}%;width:${Math.max(8, escala(maxD) - escala(minD)).toFixed(0)}%"></i></span>` : ""}
             <span class="tv-forecast-day-rain">💧 ${chuvaD}%</span>
           </div>`;
       }

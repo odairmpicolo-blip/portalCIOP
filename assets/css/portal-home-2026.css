@@ -24,7 +24,7 @@ html#portal-home.portal-home-2026 body {
 }
 html#portal-home.portal-home-2026 .bg-wall {
  display:block!important; position:fixed!important; inset:0!important; z-index:-2!important;
- background:#14273a url('../img/portal-londrina-fundo.png') center bottom/cover no-repeat!important;
+ background:#14273a url('../img/portal-londrina-fundo.webp') center bottom/cover no-repeat!important;
  opacity:1!important; filter:none!important; pointer-events:none;
 }
 html#portal-home.portal-home-2026 body::before {
@@ -1518,7 +1518,7 @@ html#portal-home.portal-home-2026 .card-section .grid {
  }
 }
 html#portal-home.portal-home-2026 :is(a.card,button.card) {
- display:grid!important;grid-template-columns:36px minmax(0,1fr) 1.1rem!important;
+ display:grid!important;grid-template-columns:36px minmax(0,1fr) max-content!important;
  grid-template-rows:auto!important;align-items:center!important;column-gap:12px!important;row-gap:0!important;
  min-height:64px!important;height:auto!important;max-height:none!important;
  padding:12px!important;flex-direction:unset!important;

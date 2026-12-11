@@ -31,7 +31,7 @@
   }
   function brand() {
     var dark = html.classList.contains('dk-dark') || kiosk;
-    var src = new URL('assets/img/' + (dark ? 'portal-ciop-escuro.png' : 'portal-ciop-claro.png') + '?v=20261029logo1', root).href;
+    var src = new URL('assets/img/' + (dark ? 'portal-ciop-escuro.webp' : 'portal-ciop-claro.png') + '?v=20261029logo1', root).href;
     document.querySelectorAll('img.portal-brand-art').forEach(function (img) {
       if (img.src !== src) img.src = src;
     });

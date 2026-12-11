@@ -109,7 +109,7 @@ function mostrarCarregando(texto = "Carregando portal") {
     document.head.appendChild(style);
   }
   const logoLight = new URL("../img/portal-ciop-claro.png?v=20261029logo1", import.meta.url).href;
-  const logoDark = new URL("../img/portal-ciop-escuro.png?v=20261029logo1", import.meta.url).href;
+  const logoDark = new URL("../img/portal-ciop-escuro.webp?v=20261029logo1", import.meta.url).href;
   style.textContent = `
 .portal-loading-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:rgba(8,24,44,.16);backdrop-filter:blur(8px) saturate(115%);-webkit-backdrop-filter:blur(8px) saturate(115%);transition:opacity .28s ease,visibility .28s ease}
 .portal-loading-overlay.hide{opacity:0;visibility:hidden;pointer-events:none}

@@ -3,7 +3,7 @@
   const STYLE_ID = "portalLoadingStyle";
   let hideTimer = null;
   const logoLight = new URL("../img/portal-ciop-claro.png?v=20261029logo1", document.currentScript.src).href;
-  const logoDark = new URL("../img/portal-ciop-escuro.png?v=20261029logo1", document.currentScript.src).href;
+  const logoDark = new URL("../img/portal-ciop-escuro.webp?v=20261029logo1", document.currentScript.src).href;
 
   function ensureStyle() {
     let style = document.getElementById(STYLE_ID);

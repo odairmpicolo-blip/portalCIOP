@@ -113,7 +113,7 @@ body.telemetria-page {
 }
 
 .status-json {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
@@ -198,7 +198,7 @@ body.telemetria-page {
   color: var(--tel-heading);
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -228,7 +228,7 @@ body.telemetria-page {
 }
 
 .filter-inline label {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--tel-muted);
   text-transform: uppercase;
@@ -241,7 +241,7 @@ body.telemetria-page {
   min-height: 32px;
   height: 32px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border: 1px solid rgba(6, 36, 92, 0.12);
   border-radius: 8px;
@@ -264,7 +264,7 @@ body.telemetria-page {
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--tel-heading);
   user-select: none;
@@ -320,7 +320,7 @@ body.telemetria-page {
   color: var(--tel-heading);
   border-radius: 8px;
   padding: 6px 12px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   font-family: inherit;
@@ -334,7 +334,7 @@ body.telemetria-page {
 }
 
 .filtro-ativo-hint {
-  font-size: 10px;
+  font-size: 12px;
   color: #d97706;
   font-weight: 700;
   margin: 6px 0 0;
@@ -349,7 +349,7 @@ body.telemetria-page {
   min-height: 32px;
   height: 32px;
   padding: 0 28px 0 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border: 1px solid rgba(6, 36, 92, 0.12);
   border-radius: 8px;
@@ -399,7 +399,7 @@ body.telemetria-page {
   color: var(--tel-heading);
   border-radius: 6px;
   padding: 5px 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   font-family: inherit;
@@ -410,7 +410,7 @@ body.telemetria-page {
   align-items: flex-start;
   gap: 6px;
   padding: 5px 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   border-radius: 6px;
@@ -452,7 +452,7 @@ body.telemetria-page {
 }
 
 .stat-card .lbl {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--tel-muted);
   text-transform: uppercase;
@@ -479,7 +479,7 @@ body.telemetria-page {
 .abas-fonte .tab-ok.ativo { background: #15803d; color: #fff; }
 .btn-export-pdf {
   background: #e65100; color: #fff; border: none; border-radius: 6px;
-  padding: 5px 14px; font-size: 11px; font-weight: 700; cursor: pointer;
+  padding: 5px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
   letter-spacing: .03em; text-transform: uppercase; transition: background .15s;
 }
 .btn-export-pdf:hover { background: #bf360c; }
@@ -523,7 +523,7 @@ body.telemetria-page {
 
 .km-panel-sub {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--tel-muted);
 }
@@ -549,7 +549,7 @@ body.telemetria-page {
 
 .km-stat-meta {
   margin-top: 4px;
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--tel-muted);
 }
@@ -581,7 +581,7 @@ body.telemetria-page {
   margin: 0;
   padding: 20px 8px;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--tel-muted);
 }
@@ -597,7 +597,7 @@ body.telemetria-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--tel-heading);
 }
@@ -664,7 +664,7 @@ table.telemetria tbody td.cell-km-min {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--tel-muted);
 }
@@ -687,7 +687,7 @@ table.telemetria tbody td.cell-km-min {
 
 .contagem {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--tel-cyan);
   font-weight: 800;
 }
@@ -697,7 +697,7 @@ table.telemetria tbody td.cell-km-min {
   background: var(--portal-field, #fff);
   color: var(--portal-text, #06245c);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   padding: 6px 10px;
   border-radius: 8px;
@@ -716,7 +716,7 @@ table.telemetria tbody td.cell-km-min {
 table.telemetria {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 table.telemetria thead th {
@@ -729,7 +729,7 @@ table.telemetria thead th {
   font-weight: 800;
   white-space: nowrap;
   z-index: 2;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border-bottom: 2px solid var(--tel-cyan);
@@ -751,7 +751,7 @@ table.telemetria thead th.sort-ativo {
 table.telemetria thead th .sort-seta {
   display: inline-block;
   margin-left: 4px;
-  font-size: 9px;
+  font-size: 12px;
   opacity: 0.9;
   min-width: 10px;
 }
@@ -827,7 +827,7 @@ table.telemetria tr.row-incoerente .veiculo {
   padding: 12px;
   text-align: center;
   color: var(--tel-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   border-top: 1px solid var(--tel-panel-border);
   background: rgba(255, 255, 255, 0.85);

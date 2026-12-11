@@ -12,11 +12,11 @@ html#portal-page-glass:has(body#portal-page-content).portal-glass-system.dk-dark
  --portal-shadow:var(--portal-shadow-mid,0 8px 26px rgba(0,9,22,.17),inset 0 1px 0 rgba(255,255,255,.08));color-scheme:dark;
 }
 html#portal-page-glass:has(body#portal-page-content).portal-glass-system body:not(.login-v2) {
- background:linear-gradient(rgba(238,244,250,.77),rgba(238,244,250,.88)),url('../img/portal-londrina-fundo.png') center bottom/cover fixed!important;
+ background:linear-gradient(rgba(238,244,250,.77),rgba(238,244,250,.88)),url('../img/portal-londrina-fundo.webp') center bottom/cover fixed!important;
  color:var(--portal-ink)!important;font-family:var(--portal-font,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);
 }
 html#portal-page-glass:has(body#portal-page-content).portal-glass-system.dk-dark body:not(.login-v2) {
- background:linear-gradient(rgba(3,17,33,.83),rgba(3,17,33,.91)),url('../img/portal-londrina-fundo.png') center bottom/cover fixed!important;
+ background:linear-gradient(rgba(3,17,33,.83),rgba(3,17,33,.91)),url('../img/portal-londrina-fundo.webp') center bottom/cover fixed!important;
 }
 html#portal-page-glass.icv-page.portal-glass-system body:not(.login-v2),
 html#portal-page-glass.icv-page.portal-glass-system.dk-dark body:not(.login-v2) {
@@ -222,10 +222,10 @@ html#portal-page-glass:has(body#portal-page-content).portal-glass-system.dk-dark
  --portal-solid:var(--portal-table,rgba(8,26,46,.78));
 }
 html#portal-page-glass:has(body#portal-page-content).portal-glass-system body:not(.login-v2) {
- background:var(--portal-photo-veil,linear-gradient(rgba(238,244,250,.14),rgba(238,244,250,.22))),url('../img/portal-londrina-fundo.png') center bottom/cover fixed!important;
+ background:var(--portal-photo-veil,linear-gradient(rgba(238,244,250,.14),rgba(238,244,250,.22))),url('../img/portal-londrina-fundo.webp') center bottom/cover fixed!important;
 }
 html#portal-page-glass:has(body#portal-page-content).portal-glass-system.dk-dark body:not(.login-v2) {
- background:var(--portal-photo-veil,linear-gradient(rgba(3,17,33,.32),rgba(3,17,33,.42))),url('../img/portal-londrina-fundo.png') center bottom/cover fixed!important;
+ background:var(--portal-photo-veil,linear-gradient(rgba(3,17,33,.32),rgba(3,17,33,.42))),url('../img/portal-londrina-fundo.webp') center bottom/cover fixed!important;
 }
 html#portal-page-glass.icv-page.portal-glass-system body:not(.login-v2),
 html#portal-page-glass.icv-page.portal-glass-system.dk-dark body:not(.login-v2) {

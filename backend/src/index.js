@@ -8,6 +8,7 @@ import snapshotsRouter from "./routes/snapshots.js";
 import telemetriaRouter from "./routes/telemetria.js";
 import relatoriosRouter from "./routes/relatorios.js";
 import performanceRouter from "./routes/performance.js";
+import performanceHorasRouter from "./routes/performance-horas.js";
 import cr0108Router from "./routes/cr0108.js";
 import evidenciasRouter from "./routes/evidencias.js";
 
@@ -34,7 +35,7 @@ if (!config.corsOrigins.length) {
 
 app.use(cors((req, callback) => {
     const origin = req.headers.origin;
-    const shareIpv = String(req.path || "").startsWith("/cr0108/share");
+    const shareIpv = String(req.path || "").startsWith("/cr0108/share") || String(req.path || "").startsWith("/performance-horas/");
     if (shareIpv || !origin) {
           callback(null, { origin: true });
           return;
@@ -80,6 +81,7 @@ app.use("/snapshots", snapshotsRouter);
 app.use("/telemetria", telemetriaRouter);
 app.use("/relatorios", relatoriosRouter);
 app.use("/performance", performanceRouter);
+app.use("/performance-horas", performanceHorasRouter);
 app.use("/cr0108", cr0108Router);
 app.use("/evidencias", evidenciasRouter);
 

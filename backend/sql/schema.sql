@@ -86,3 +86,21 @@ CREATE TABLE IF NOT EXISTS evidencias_autuacoes (
   payload JSONB NOT NULL,
   atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Pontualidade em tempo real: uma amostra por slot de 5 min (gráfico do dia gravado).
+CREATE TABLE IF NOT EXISTS performance_amostras (
+  data_ref TEXT NOT NULL,
+  slot INTEGER NOT NULL,
+  ts BIGINT NOT NULL,
+  ok DOUBLE PRECISION,
+  late DOUBLE PRECISION,
+  early DOUBLE PRECISION,
+  tcgl_ok DOUBLE PRECISION,
+  tcgl_late DOUBLE PRECISION,
+  tcgl_early DOUBLE PRECISION,
+  ls_ok DOUBLE PRECISION,
+  ls_late DOUBLE PRECISION,
+  ls_early DOUBLE PRECISION,
+  atualizado TEXT,
+  PRIMARY KEY (data_ref, slot)
+);
