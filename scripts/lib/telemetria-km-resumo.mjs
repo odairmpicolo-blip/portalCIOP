@@ -15,6 +15,7 @@ export function agregarKmTelemetria(dados) {
   const veiculosMes = new Map();
   const diasMes = new Map();
   const veiculosAno = new Map();
+  const dataAtePorFonte = Object.fromEntries(FONTES.map((fonte) => [fonte, null]));
 
   function chaveMesFonte(mes, fonte) {
     return mes + "|" + fonte;
@@ -24,7 +25,10 @@ export function agregarKmTelemetria(dados) {
     const fonte = String(r?.fonte || "").toLowerCase();
     if (!FONTES.includes(fonte)) return;
     const iso = String(r?.data_iso || "").slice(0, 10);
-    if (!iso) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    if (!dataAtePorFonte[fonte] || iso > dataAtePorFonte[fonte]) {
+      dataAtePorFonte[fonte] = iso;
+    }
     const mes = iso.slice(0, 7);
     const ano = iso.slice(0, 4);
     if (!porMes.has(mes)) {
@@ -82,5 +86,5 @@ export function agregarKmTelemetria(dados) {
     });
   });
 
-  return { kmPorMes, kmAno };
+  return { kmPorMes, kmAno, dataAtePorFonte };
 }
