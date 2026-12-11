@@ -1163,15 +1163,17 @@ async function carregarJson(url) {
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
-/* Aviso de dado defasado: se a última data da fonte tem mais de 10 dias, o rodapé diz
-   até quando os números vão, em vez de deixar parecer que o painel está completo. */
-function sufixoDefasagem(datas) {
-  const ult = (datas || []).filter(Boolean).map((d) => String(d).slice(0, 10)).sort().pop();
-  if (!ult || !/^\d{4}-\d{2}-\d{2}$/.test(ult)) return "";
-  const idadeDias = (Date.now() - Date.parse(ult + "T12:00:00-03:00")) / 86400000;
-  if (!(idadeDias > 10)) return "";
-  const [y, m, d] = ult.split("-");
-  return " · ⚠ dados só até " + d + "/" + m + "/" + y;
+function statusCobertura(atualizadoEm, datas) {
+  const ultimaData = datas.map((data) => String(data || "").slice(0, 10))
+    .filter((data) => /^\d{4}-\d{2}-\d{2}$/.test(data) && Number.isFinite(Date.parse(data)))
+    .sort().pop();
+  if (!ultimaData) return "Sem dados disponíveis";
+  const idadeDias = (Date.now() - Date.parse(ultimaData + "T12:00:00-03:00")) / 86400000;
+  if (idadeDias > 10) {
+    const [ano, mes, dia] = ultimaData.split("-");
+    return "⚠ Dados só até " + dia + "/" + mes + "/" + ano;
+  }
+  return atualizadoEm ? "Dados atualizados em " + new Date(atualizadoEm).toLocaleString("pt-BR") : "Dados carregados";
 }
 function agruparPorMes(rows, campoData) {
   const grupos = new Map();
@@ -1447,8 +1449,8 @@ const IPV = (function () {
       render(payload.dados || []);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.ipv = (payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem((payload.dados || []).map((r) => r.data));
-      marcarFresco("ipv");
+      statusPainel.ipv = statusCobertura(payload.atualizadoEm, (payload.dados || []).map((r) => r.data));
+      if (payload.dados?.length) marcarFresco("ipv");
     } catch (err) {
       statusPainel.ipv = "Falha ao carregar indicadores: " + (err.message || err);
     }
@@ -1551,8 +1553,8 @@ const ICV = (function () {
       render(payload.dados || []);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.icv = (payload.atualizadoEm ? "Dados atualizados em " + new Date(payload.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem((payload.dados || []).map((r) => r.date || r.data));
-      marcarFresco("icv");
+      statusPainel.icv = statusCobertura(payload.atualizadoEm, (payload.dados || []).map((r) => r.date));
+      if (payload.dados?.length) marcarFresco("icv");
     } catch (err) {
       statusPainel.icv = "Falha ao carregar cumprimento de viagens: " + (err.message || err);
     }
@@ -1593,24 +1595,38 @@ const KM = (function () {
     const totalAnoKm = ano.tcgl?.km != null
       ? ano.tcgl.km
       : mesesAno.reduce((acc, [, dados]) => acc + dados.tcgl.km, 0);
-    document.getElementById("kmHeroValor").textContent = formatKm(totalAnoKm);
-    document.getElementById("kmFrotaAtiva").textContent = formatInt(ano.tcgl?.veiculos || 0);
+    const temTcgl = mesesAno.some(([, dados]) => dados.tcgl.registros > 0);
+    const valorAno = temTcgl ? formatKm(totalAnoKm) : "—";
+    document.getElementById("kmHeroValor").textContent = valorAno;
+    document.getElementById("kmFrotaAtiva").textContent = temTcgl ? formatInt(ano.tcgl?.veiculos || 0) : "—";
 
-    mesesData = mesesAno.map(([chave, dados]) => ({ chave, tcgl: dados.tcgl }));
+    mesesData = mesesAno.filter(([, dados]) => dados.tcgl.registros > 0)
+      .map(([chave, dados]) => ({ chave, tcgl: dados.tcgl }));
     const ultimo = mesesData[mesesData.length - 1];
     resumoPainel.km = {
-      texto: formatKm(totalAnoKm),
+      texto: valorAno,
       mesLabel: ultimo ? labelMesCompleto(ultimo.chave) : "",
       mesTexto: ultimo ? formatKm(ultimo.tcgl.km) : ""
     };
     atualizarVisaoGeral();
-    const labels = mesesAno.map(([chave]) => labelMes(chave));
-
-    const todosKmTcgl = porMes.map(([, d]) => Math.round(d.tcgl.km));
-    const todaMediaMovel = mediaMovel(todosKmTcgl, 3);
-    const offset = porMes.length - mesesAno.length;
-    const serieKm = todosKmTcgl.slice(offset);
-    const serieMediaMovel = todaMediaMovel.slice(offset);
+    const primeiraData = mesesAno[0]?.[0];
+    const ultimaData = mesesAno[mesesAno.length - 1]?.[0];
+    const mesesGrafico = Array.from({ length: 12 }, (_, indice) =>
+      ANO_FIXO + "-" + String(indice + 1).padStart(2, "0")
+    ).filter((mes) => mes >= primeiraData && mes <= ultimaData);
+    const labels = mesesGrafico.map(labelMes);
+    const kmPorMesTcgl = new Map(porMes.filter(([, dados]) => dados.tcgl.registros > 0)
+      .map(([mes, dados]) => [mes, Math.round(dados.tcgl.km)]));
+    const serieKm = mesesGrafico.map((mes) => kmPorMesTcgl.get(mes) ?? null);
+    const serieMediaMovel = mesesGrafico.map((mes) => {
+      if (!kmPorMesTcgl.has(mes)) return null;
+      const [ano, mesNumero] = mes.split("-").map(Number);
+      const valores = [2, 1, 0].map((offset) => {
+        const data = new Date(Date.UTC(ano, mesNumero - 1 - offset, 1));
+        return kmPorMesTcgl.get(data.toISOString().slice(0, 7));
+      }).filter((km) => km != null);
+      return +(valores.reduce((soma, km) => soma + km, 0) / valores.length).toFixed(2);
+    });
 
     if (chartRef) chartRef.destroy();
     const ctxKm = document.getElementById("kmChart").getContext("2d");
@@ -1657,8 +1673,9 @@ const KM = (function () {
       render(porMes, manifest.kmAno);
       atualizarMesAtual();
       iniciarRotacao();
-      statusPainel.km = (manifest.atualizadoEm ? "Dados atualizados em " + new Date(manifest.atualizadoEm).toLocaleString("pt-BR") : "Dados carregados") + sufixoDefasagem([manifest.data_ate]);
-      marcarFresco("km");
+      const ultimaDataTcgl = manifest.dataAtePorFonte?.tcgl;
+      statusPainel.km = statusCobertura(manifest.atualizadoEm, [ultimaDataTcgl]);
+      if (ultimaDataTcgl) marcarFresco("km");
     } catch (err) {
       statusPainel.km = "Falha ao carregar quilometragem: " + (err.message || err);
     }
