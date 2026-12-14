@@ -815,6 +815,10 @@ function fillForm(auto) {
   $("editorEmpty").hidden = true;
   $("editorPanel").hidden = false;
   if ($("actionsBar")) $("actionsBar").hidden = false;
+  const arquivado = auto.status === "finalizado";
+  $("editorPanel").querySelectorAll("input, textarea, select, .img-remove").forEach(el => el.disabled = arquivado);
+  $("dropImages").hidden = arquivado;
+  ["btnSalvar","btnFinalizar","btnExcluir"].forEach(id => $(id).hidden = arquivado);
   $("sheetTitle").textContent = auto.carro
     ? `${auto.carro} — ${auto.data || "sem data"}`
     : "Nova evidência";
@@ -870,11 +874,20 @@ function renderImageGrid(auto) {
   });
 }
 
+function ativos() { return autos.filter(a => a.status !== "finalizado"); }
+
+function limparEditor() {
+  selectedId = null; dirty = false;
+  $("editorEmpty").hidden = false; $("editorPanel").hidden = true; $("actionsBar").hidden = true;
+  $("sheetTitle").textContent = "Ficha de evidência";
+}
+
 function renderList() {
   const q = ($("buscaLista").value || "").toLowerCase().trim();
   const list = $("listaAutos");
-  const filtered = autos
-    .slice()
+  const filtro = $("filtroStatus").value;
+  const filtered = ativos()
+    .filter(a => !filtro || (filtro === "pendente" ? a.status !== "pronto" : a.status === filtro))
     .sort(compareOrdemPdf)
     .filter((a) => {
       if (!q) return true;
@@ -886,7 +899,7 @@ function renderList() {
 
   list.innerHTML = "";
   if (!filtered.length) {
-    list.innerHTML = `<div class="list-empty">Nenhum auto ainda. Solte o PDF da CMTU ou uma evidência.</div>`;
+    list.innerHTML = `<div class="list-empty">Nenhum auto ativo neste filtro. Importe um PDF ou consulte o Arquivo.</div>`;
   }
 
   filtered.forEach((a) => {
@@ -905,9 +918,10 @@ function renderList() {
     list.appendChild(el);
   });
 
-  $("kpiTotal").textContent = String(autos.length);
-  $("kpiProntos").textContent = String(autos.filter((a) => a.status === "pronto" || a.status === "finalizado").length);
-  $("kpiRascunhos").textContent = String(autos.filter((a) => a.status === "rascunho").length);
+  $("kpiTotal").textContent = String(ativos().length);
+  $("kpiArquivo").textContent = String(autos.length - ativos().length);
+  $("kpiProntos").textContent = String(autos.filter((a) => a.status === "pronto").length);
+  $("kpiRascunhos").textContent = String(ativos().filter((a) => a.status !== "pronto").length);
 }
 
 async function garantirMidiaLocal(auto) {
@@ -1043,8 +1057,8 @@ async function registrarNaPlanilha(auto) {
 
 async function addImages(files) {
   const auto = selected();
-  if (!auto) {
-    setStatus("Selecione um auto antes de anexar imagens.", true);
+  if (!auto || auto.status === "finalizado") {
+    setStatus("Selecione um auto ativo antes de anexar imagens.", true);
     return;
   }
   for (const file of files) {
@@ -1373,7 +1387,7 @@ async function baixarPastaPdfs(lista) {
 function openPreview() {
   const auto = selected();
   if (!auto) return;
-  readFormInto(auto);
+  if (auto.status !== "finalizado") readFormInto(auto);
   $("previewBody").innerHTML = buildSheetHtml(auto);
   $("previewModal").hidden = false;
 }
@@ -1385,7 +1399,7 @@ function closePreview() {
 function printPreview() {
   const auto = selected();
   if (!auto) return;
-  readFormInto(auto);
+  if (auto.status !== "finalizado") readFormInto(auto);
   const win = window.open("", "_blank");
   if (!win) {
     setStatus("Permita pop-ups para imprimir/exportar PDF.", true);
@@ -1448,19 +1462,28 @@ function printPreview() {
 
 async function finalizeCurrent() {
   const auto = selected();
-  if (!auto) return;
+  if (!auto || auto.status === "finalizado") return;
+  if (!confirm("Finalizar este auto e enviá-lo ao Arquivo?")) return;
+  const btn = $("btnFinalizar"); btn.disabled = true;
+  try {
   readFormInto(auto);
   auto.status = "finalizado";
   auto.atualizadoEm = new Date().toISOString();
   await dbPut(auto);
   dirty = false;
-  await gravarNaNuvem(auto);
+  if (!await gravarNaNuvem(auto)) {
+    auto.status = "rascunho"; auto.status = computeStatus(auto);
+    await dbPut(auto); renderList();
+    setStatus("Não foi possível arquivar na AWS. O auto permanece ativo; tente novamente.", true);
+    return;
+  }
+  let planilhaOk = true;
   try {
     await registrarNaPlanilha(auto);
   } catch (err) {
-    console.warn(err);
+    console.warn(err); planilhaOk = false;
   }
-  renderList();
+  limparEditor(); renderList();
   if (loteTodoFinalizado(auto)) {
     setStatus("Lote concluído. Montando pasta com todos os PDFs...");
     try {
@@ -1474,6 +1497,9 @@ async function finalizeCurrent() {
     const falta = grupo.filter((a) => a.status !== "finalizado").length;
     setStatus(`Evidência finalizada. Faltam ${falta} neste lote. Ao terminar todas, a pasta de PDFs é baixada.`);
   }
+  if (planilhaOk === false) setStatus("Auto arquivado na AWS, mas o registro na planilha falhou. Confira a integração.", true);
+  } catch (err) { setStatus(`Falha ao finalizar: ${err.message || err}`, true); }
+  finally { btn.disabled = false; }
 }
 
 async function deleteCurrent() {
@@ -1487,7 +1513,7 @@ async function deleteCurrent() {
   }
   await dbDelete(auto.id);
   autos = autos.filter((a) => a.id !== auto.id);
-  selectedId = autos[0]?.id || null;
+  selectedId = ativos()[0]?.id || null;
   if (selectedId) fillForm(selected());
   else {
     $("editorEmpty").hidden = false;
@@ -1529,6 +1555,7 @@ function acharAutoDoLote(lote, parsed) {
 async function handleFiles(fileList) {
   const files = [...fileList];
   if (!files.length) return;
+  if (selected()?.status === "finalizado") limparEditor();
   setStatus("Processando arquivos...");
   const loteCriado = [];
   try {
@@ -1701,7 +1728,7 @@ async function boot() {
   autos.sort(compareOrdemPdf);
   renderList();
   const idUrl = new URLSearchParams(window.location.search).get("id");
-  const inicial = (idUrl && autos.find((a) => a.id === idUrl)) || autos[0];
+  const inicial = (idUrl && autos.find((a) => a.id === idUrl)) || ativos()[0];
   if (inicial) selectAuto(inicial.id);
   else {
     $("editorEmpty").hidden = false;
@@ -1710,6 +1737,8 @@ async function boot() {
   }
 
   $("buscaLista").addEventListener("input", renderList);
+  $("filtroStatus").addEventListener("change", renderList);
+  document.querySelectorAll("[data-status-filter]").forEach(btn => btn.addEventListener("click", () => { $("filtroStatus").value = btn.dataset.statusFilter; renderList(); }));
   $("btnNovo").addEventListener("click", async () => {
     const item = blankAuto({ lote: "manual" });
     await dbPut(item);
