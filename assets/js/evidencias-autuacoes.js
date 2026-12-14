@@ -1348,7 +1348,7 @@ function baixarBlob(blob, nome) {
 }
 
 async function baixarPdfAuto(auto) {
-  if (selected()?.id === auto.id) readFormInto(auto);
+  if (selected()?.id === auto.id && auto.status !== "finalizado") readFormInto(auto);
   const blob = await pdfBlobDoAuto(auto);
   baixarBlob(blob, nomeArquivoPdf(auto));
   return blob;
@@ -1375,6 +1375,7 @@ async function baixarPastaPdfs(lista) {
   for (let i = 0; i < grupo.length; i++) {
     const item = grupo[i];
     setStatus(`Gerando PDF ${i + 1}/${grupo.length}: ${item.carro || item.autoId || item.id}...`);
+    await garantirMidiaLocal(item);
     const blob = await pdfBlobDoAuto(item);
     pasta.file(nomeArquivoPdf(item), blob);
   }
@@ -1465,6 +1466,7 @@ async function finalizeCurrent() {
   if (!auto || auto.status === "finalizado") return;
   if (!confirm("Finalizar este auto e enviá-lo ao Arquivo?")) return;
   const btn = $("btnFinalizar"); btn.disabled = true;
+  const workspace = document.querySelector(".workspace"); workspace.inert = true;
   try {
   readFormInto(auto);
   auto.status = "finalizado";
@@ -1484,6 +1486,8 @@ async function finalizeCurrent() {
     console.warn(err); planilhaOk = false;
   }
   limparEditor(); renderList();
+  const proximo = ativos().find(a => a.lote === auto.lote) || ativos()[0];
+  if (proximo) await selectAuto(proximo.id);
   if (loteTodoFinalizado(auto)) {
     setStatus("Lote concluído. Montando pasta com todos os PDFs...");
     try {
@@ -1499,7 +1503,7 @@ async function finalizeCurrent() {
   }
   if (planilhaOk === false) setStatus("Auto arquivado na AWS, mas o registro na planilha falhou. Confira a integração.", true);
   } catch (err) { setStatus(`Falha ao finalizar: ${err.message || err}`, true); }
-  finally { btn.disabled = false; }
+  finally { btn.disabled = false; workspace.inert = false; }
 }
 
 async function deleteCurrent() {
