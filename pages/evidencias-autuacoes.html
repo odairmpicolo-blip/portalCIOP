@@ -507,7 +507,23 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
 @media(max-width:1100px){body .workspace{grid-template-columns:1fr}body .side{max-height:none}.lista{max-height:40vh;min-height:90px}}
 @media(max-width:600px){body .workspace{padding:8px;gap:10px}body .editor-scroll{padding:6px}.editor-panel .sheet-title-row{grid-template-columns:1fr}#editorPanel .sheet-capa-title,#editorPanel .sheet-protocolo{grid-column:1;justify-self:center}#editorPanel .sheet-title-spacer{display:none}#editorPanel .sheet-brand{grid-template-columns:50px 1fr 50px;gap:6px;padding:10px}#editorPanel .sheet-brand-logo img{max-width:100%}}
 </style>
-<style>.auto-item-top strong{overflow-wrap:anywhere;min-width:0;font-size:12px}.auto-item-top .pill{flex-shrink:0}</style></head>
+<style>.auto-item-top strong{overflow-wrap:anywhere;min-width:0;font-size:12px}.auto-item-top .pill{flex-shrink:0}</style><style>
+/* Uma única rolagem para toda a coluna de autos, sem lista aninhada. */
+body .workspace > .side {
+  min-height:0; overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:auto; scrollbar-gutter:stable;
+}
+body .side > * { flex-shrink:0; }
+body .side > .lista { flex:0 0 auto; overflow:visible; min-height:0; max-height:none; }
+body .side::-webkit-scrollbar { width:12px; }
+body .side::-webkit-scrollbar-thumb { background:#94a3b8; border:3px solid transparent; background-clip:padding-box; border-radius:12px; }
+html.dk-dark body .side::-webkit-scrollbar-thumb { background:#64748b; border:3px solid transparent; background-clip:padding-box; }
+@media(max-width:1100px) {
+  body .workspace > .side { max-height:65vh; max-height:65dvh; }
+  body .side > .lista { max-height:none; }
+}
+</style>
+</head>
 <body data-require-usuarios="odair.marin@icloud.com" data-require-somente-usuarios="true">
 <div class="body-bg-wall" aria-hidden="true"></div>
 <div class="body-bg-stain" aria-hidden="true"></div>
