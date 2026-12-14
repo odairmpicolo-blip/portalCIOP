@@ -95,7 +95,9 @@ let dirty = false;
 let funcionarios = [];
 let autuacoesIndex = new Map();
 let autuacoesPorAuto = new Map();
-let agentesCmtu = [];
+// Agentes cadastrados antes de constarem no histórico de autuações.
+const AGENTES_CMTU_ADICIONAIS = ["MARCELO CAMPIOTO PAULINO"];
+let agentesCmtu = [...AGENTES_CMTU_ADICIONAIS];
 let motivosCmtu = [];
 let linhasPorCodigo = new Map();
 
@@ -259,6 +261,7 @@ async function carregarLinhas() {
 }
 
 async function carregarAutuacoes() {
+  preencherSelectAutuador();
   try {
     const res = await fetch("../assets/data/autuacoes/dados.json", { cache: "no-store" });
     if (!res.ok) return;
@@ -266,7 +269,7 @@ async function carregarAutuacoes() {
     const arr = Array.isArray(payload?.data) ? payload.data : [];
     autuacoesIndex = new Map();
     autuacoesPorAuto = new Map();
-    const agentes = new Set();
+    const agentes = new Set(AGENTES_CMTU_ADICIONAIS);
     const motivos = new Set();
     arr.forEach((item) => {
       const notif = String(item.notificacao || "").trim();
@@ -279,7 +282,9 @@ async function carregarAutuacoes() {
       }
       if (notif && auto) autuacoesIndex.set(`${notif}#${auto}`, item);
       const agente = String(item.agente || "").trim();
-      if (agente) agentes.add(agente);
+      // Evita duplicar um agente adicional quando aparecer no histórico com outra capitalização.
+      const cadastrado = AGENTES_CMTU_ADICIONAIS.find(n => n.toLocaleUpperCase("pt-BR") === agente.toLocaleUpperCase("pt-BR"));
+      if (agente) agentes.add(cadastrado || agente);
       const motivo = String(item.motivo || "").trim();
       if (motivo) motivos.add(motivo);
     });
