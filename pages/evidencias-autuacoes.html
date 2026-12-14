@@ -481,6 +481,32 @@ footer.portal-site-footer .footer-text{color:#3f4757;font-size:11px}
 <link rel="stylesheet" href="../assets/css/portal-tokens.css?v=20260930v1">
 <link rel="stylesheet" href="../assets/css/portal-unify.css?v=20260930v1">
 <link rel="stylesheet" href="../assets/css/portal-visual.css?v=20261030pend1">
+<style>
+body .workspace{gap:16px;padding:16px;grid-template-columns:minmax(285px,320px) minmax(0,1fr)}
+body .panel{border-radius:20px;border:1px solid var(--glass-border)}
+body .side-head,body .editor-toolbar{padding:16px;gap:12px}
+body .side-head h2,body .editor-toolbar h2{font-size:14px;letter-spacing:.02em}
+.side-head > div{width:100%}.side-head .btn-primary{flex:1}
+.work-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.work-kpi{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-bg-strong);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
+.work-kpi b{font-size:24px;line-height:1}.work-kpi span{font-size:11px;font-weight:700}
+.work-kpi:hover,.work-kpi:focus-visible{outline:2px solid var(--jewel-1);outline-offset:1px}
+body .list-tools{display:grid;gap:8px;padding:0 12px 12px}
+body .list-tools input,.list-tools select{width:100%;padding:11px;border:1px solid var(--glass-border);border-radius:10px;background:var(--glass-bg-strong);color:var(--ink);font:inherit;font-size:13px}
+body .auto-item{padding:12px;border:1px solid var(--glass-border);border-radius:12px;background:var(--glass-bg-strong)}
+body .auto-item.is-active{border-color:var(--jewel-1);box-shadow:inset 3px 0 var(--jewel-1)}
+body .auto-item-meta,body .auto-item-sub{font-size:11px;line-height:1.5}
+body .drop{padding:18px 12px;margin:4px 12px 12px;border-radius:14px}
+body .actions-bar{padding:14px;gap:10px}.actions-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--ink-faint)}
+body #btnFinalizar{background:#15803d;color:#fff;border:0}body #btnFinalizar:disabled{opacity:.55;cursor:wait}
+body .editor-scroll{padding:18px}.sheet-a4 :is(input,textarea,select):disabled{opacity:1;color:#334155;-webkit-text-fill-color:#334155}.img-remove:disabled{display:none}
+body .status-line{line-height:1.5;overflow-wrap:anywhere}
+html.dk-dark .work-kpi,html.dk-dark .list-tools input,html.dk-dark .list-tools select,html.dk-dark .auto-item{background:#17243a;color:#e2e8f0;border-color:#334155}
+html.dk-dark .auto-item strong,html.dk-dark .side-head h2,html.dk-dark .editor-toolbar h2{color:#dbeafe}
+html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
+@media(max-width:1100px){body .workspace{grid-template-columns:1fr}body .side{max-height:none}.lista{max-height:40vh;min-height:90px}}
+@media(max-width:600px){body .workspace{padding:8px;gap:10px}body .editor-scroll{padding:6px}.editor-panel .sheet-title-row{grid-template-columns:1fr}#editorPanel .sheet-capa-title,#editorPanel .sheet-protocolo{grid-column:1;justify-self:center}#editorPanel .sheet-title-spacer{display:none}#editorPanel .sheet-brand{grid-template-columns:50px 1fr 50px;gap:6px;padding:10px}#editorPanel .sheet-brand-logo img{max-width:100%}}
+</style>
 </head>
 <body data-require-usuarios="odair.marin@icloud.com" data-require-somente-usuarios="true">
 <div class="body-bg-wall" aria-hidden="true"></div>
@@ -511,12 +537,18 @@ footer.portal-site-footer .footer-text{color:#3f4757;font-size:11px}
 <div class="workspace">
   <aside class="panel side">
     <div class="side-head">
-      <h2>Lote / Autos</h2>
+      <h2>Central de autos ativos</h2>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        <a class="btn btn-secondary btn-sm" href="evidencias-historico.html">Histórico</a>
+        <a class="btn btn-secondary btn-sm" href="evidencias-historico.html">Arquivo de autos</a>
         <a class="btn btn-secondary btn-sm" href="../index.html">Portal</a>
-        <button class="btn btn-secondary btn-sm" type="button" id="btnNovo">+ Novo</button>
+        <button class="btn btn-primary btn-sm" type="button" id="btnNovo">+ Novo auto</button>
       </div>
+    </div>
+    <div class="work-kpis" aria-label="Indicadores de autos">
+      <button type="button" class="work-kpi" data-status-filter=""><span>Ativos</span><b id="kpiTotal">0</b></button>
+      <button type="button" class="work-kpi" data-status-filter="pendente"><span>Em elaboração</span><b id="kpiRascunhos">0</b></button>
+      <button type="button" class="work-kpi" data-status-filter="pronto"><span>Prontos</span><b id="kpiProntos">0</b></button>
+      <a class="work-kpi" href="evidencias-historico.html"><span>Arquivados</span><b id="kpiArquivo">0</b></a>
     </div>
     <div class="drop" id="dropImport" role="button" tabindex="0">
       <strong>PDF notificação CMTU</strong>
@@ -524,16 +556,13 @@ footer.portal-site-footer .footer-text{color:#3f4757;font-size:11px}
       <input id="fileImport" type="file" accept=".pdf,image/*" multiple hidden>
     </div>
     <div class="list-tools">
-      <input id="buscaLista" type="search" placeholder="Buscar carro, auto, motivo...">
+      <input id="buscaLista" type="search" aria-label="Pesquisar autos ativos" placeholder="Buscar carro, auto, motivo...">
+      <select id="filtroStatus" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="pendente">Em elaboração</option><option value="pronto">Prontos para finalizar</option></select>
     </div>
     <div class="lista" id="listaAutos"></div>
     <div style="padding:8px 12px;border-top:1px solid rgba(255,255,255,.4)">
-      <div class="status-line" id="statusLine">Carregando...</div>
-      <div style="display:flex;gap:10px;margin-top:6px;font-size:11px;font-weight:800;color:var(--blue)">
-        <span>Total <b id="kpiTotal">0</b></span>
-        <span>Prontos <b id="kpiProntos">0</b></span>
-        <span>Rasc. <b id="kpiRascunhos">0</b></span>
-      </div>
+      <div class="status-line" id="statusLine" role="status" aria-live="polite">Carregando...</div>
+      
     </div>
   </aside>
 
@@ -647,12 +676,13 @@ footer.portal-site-footer .footer-text{color:#3f4757;font-size:11px}
     </div>
 
     <div class="actions-bar" id="actionsBar" hidden>
+      <span class="actions-label">Ações da ficha</span>
       <button class="btn btn-primary" type="button" id="btnSalvar">Salvar</button>
       <button class="btn btn-accent" type="button" id="btnPreview">Ver ficha</button>
       <button class="btn btn-secondary" type="button" id="btnPrint">Imprimir / PDF</button>
       <button class="btn btn-secondary" type="button" id="btnPastaPdfs">Pasta de PDFs</button>
       <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/1kkohM1xJMbQvyyJKayOBpgtL0qFWKQGSa1U8lhwwbes/edit?gid=150506325" target="_blank" rel="noopener">Planilha</a>
-      <button class="btn btn-ghost" type="button" id="btnFinalizar">Finalizar</button>
+      <button class="btn btn-ghost" type="button" id="btnFinalizar">Finalizar e arquivar</button>
       <button class="btn btn-danger" type="button" id="btnExcluir">Excluir</button>
     </div>
   </section>
@@ -674,7 +704,7 @@ footer.portal-site-footer .footer-text{color:#3f4757;font-size:11px}
 
     <div id="pdfOffscreen" aria-hidden="true"></div>
 <script src="../assets/js/veiculos-placa-data.js?v=20260717e"></script>
-<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20260827planilha"></script>
+<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214arquivo1"></script>
 <script src="../assets/js/portal-futuristic.js?v=20261022home" defer></script>
 </body>
 </html>
