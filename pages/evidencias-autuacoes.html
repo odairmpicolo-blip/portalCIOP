@@ -508,19 +508,17 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
 @media(max-width:600px){body .workspace{padding:8px;gap:10px}body .editor-scroll{padding:6px}.editor-panel .sheet-title-row{grid-template-columns:1fr}#editorPanel .sheet-capa-title,#editorPanel .sheet-protocolo{grid-column:1;justify-self:center}#editorPanel .sheet-title-spacer{display:none}#editorPanel .sheet-brand{grid-template-columns:50px 1fr 50px;gap:6px;padding:10px}#editorPanel .sheet-brand-logo img{max-width:100%}}
 </style>
 <style>.auto-item-top strong{overflow-wrap:anywhere;min-width:0;font-size:12px}.auto-item-top .pill{flex-shrink:0}</style><style>
-/* Uma única rolagem para toda a coluna de autos, sem lista aninhada. */
-body .workspace > .side {
-  min-height:0; overflow-y:auto; overflow-x:hidden;
-  scrollbar-width:auto; scrollbar-gutter:stable;
-}
-body .side > * { flex-shrink:0; }
-body .side > .lista { flex:0 0 auto; overflow:visible; min-height:0; max-height:none; }
-body .side::-webkit-scrollbar { width:12px; }
-body .side::-webkit-scrollbar-thumb { background:#94a3b8; border:3px solid transparent; background-clip:padding-box; border-radius:12px; }
-html.dk-dark body .side::-webkit-scrollbar-thumb { background:#64748b; border:3px solid transparent; background-clip:padding-box; }
+/* Escopo exclusivo desta página; supera overflow:hidden do tema global. */
+html body:has(#listaAutos) {height:100vh; height:100dvh; min-height:0; overflow:hidden;}
+html body:has(#listaAutos) .workspace {flex:1 1 0; min-height:0; grid-template-rows:minmax(0,1fr); box-sizing:border-box; overflow:hidden;}
+html body:has(#listaAutos) .workspace > aside.panel.side {height:100%; min-height:0; max-height:100%; box-sizing:border-box; display:flex; flex-direction:column; overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:auto; scrollbar-gutter:stable;}
+html body:has(#listaAutos) .side > * {flex-shrink:0;}
+html body:has(#listaAutos) #listaAutos {display:block; flex:0 0 auto; height:auto; max-height:none !important; min-height:0; overflow:visible !important;}
+body .side::-webkit-scrollbar {width:12px;}
+body .side::-webkit-scrollbar-thumb {background:#94a3b8; border:3px solid transparent; background-clip:padding-box; border-radius:12px;}
+html.dk-dark body .side::-webkit-scrollbar-thumb {background:#64748b; border:3px solid transparent; background-clip:padding-box;}
 @media(max-width:1100px) {
-  body .workspace > .side { max-height:65vh; max-height:65dvh; }
-  body .side > .lista { max-height:none; }
+ html body:has(#listaAutos) .workspace {grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,40%) minmax(0,1fr); gap:8px;}
 }
 </style>
 </head>
@@ -575,7 +573,7 @@ html.dk-dark body .side::-webkit-scrollbar-thumb { background:#64748b; border:3p
       <input id="buscaLista" type="search" aria-label="Pesquisar autos ativos" placeholder="Buscar carro, auto, motivo...">
       <select id="filtroStatus" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="pendente">Em elaboração</option><option value="pronto">Prontos para finalizar</option></select>
     </div>
-    <div class="lista" id="listaAutos"></div>
+    <div style="padding:0 12px 6px;font-size:11px;font-weight:700" id="listaContagem" aria-live="polite"></div><div class="lista" id="listaAutos"></div>
     <div style="padding:8px 12px;border-top:1px solid rgba(255,255,255,.4)">
       <div class="status-line" id="statusLine" role="status" aria-live="polite">Carregando...</div>
       
@@ -721,7 +719,7 @@ html.dk-dark body .side::-webkit-scrollbar-thumb { background:#64748b; border:3p
 
     <div id="pdfOffscreen" aria-hidden="true"></div>
 <script src="../assets/js/veiculos-placa-data.js?v=20260717e"></script>
-<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214sync5"></script>
+<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214scroll6"></script>
 <script src="../assets/js/portal-futuristic.js?v=20261022home" defer></script>
 </body>
 </html>
