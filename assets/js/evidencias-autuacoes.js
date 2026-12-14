@@ -1026,6 +1026,7 @@ function renderList() {
     list.appendChild(el);
   });
 
+  $("listaContagem").textContent = `Exibindo ${filtered.length} de ${ativos().length} autos ativos`;
   $("kpiTotal").textContent = String(ativos().length);
   $("kpiArquivo").textContent = String(autos.length - ativos().length);
   $("kpiProntos").textContent = String(autos.filter((a) => a.status === "pronto").length);
