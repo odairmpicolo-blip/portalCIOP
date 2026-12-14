@@ -70,7 +70,12 @@ function atualizarOrigem() {
   if (!el) return;
   const locais = autos.filter(a=>!idsAws.has(a.id)).length;
   el.textContent = awsOnline ? "AWS: "+idsAws.size+" registros · "+locais+" somente neste navegador" : "AWS indisponível · "+autos.length+" registros locais preservados";
-  $("btnLocais").textContent = verLocais ? "Voltar à lista AWS" : "Recuperação local ("+locais+")";
+  const rotuloLocais = verLocais ? "Voltar à lista AWS" : "Recuperação local ("+locais+")";
+  $("btnLocais").title = rotuloLocais;
+  $("btnLocais").setAttribute("aria-label",rotuloLocais);
+  $("btnLocais").setAttribute("aria-pressed",String(verLocais));
+  $("locaisQuantidade").textContent = String(locais);
+  $("locaisQuantidade").hidden = locais === 0 || verLocais;
   $("btnLocais").disabled = !awsOnline;
 }
 async function atualizarListaAws() {
