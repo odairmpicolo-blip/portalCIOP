@@ -712,7 +712,7 @@ async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAu
   return {protocolo,notificacao:protocolo,autoId,autoNumero:rotuloAutoCapa({protocolo,autoId})};
 }
 
-function chaveLoteCmtu(nome) { return String(nome || "").normalize("NFC").trim().toLowerCase(); }
+function chaveLoteCmtu(nome) { return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\.pdf$/i,"").replace(/\s+\(\d+\)$/,"").replace(/\s+/g," "); }
 
 async function importNotificationPdf(file, onProgress) {
   const buffer = await file.arrayBuffer();
@@ -1615,6 +1615,56 @@ async function finalizeCurrent() {
   finally { btn.disabled = false; workspace.inert = false; }
 }
 
+async function excluirLoteSelecionado() {
+  if (importandoLote) return;
+  const base = selected();
+  if (!base || base.origem !== "notificacao-cmtu" || !base.lote) {
+    setStatus("Selecione um auto do lote CMTU que deseja excluir.",true); return;
+  }
+  const chave = chaveLoteCmtu(base.lote);
+  const pertence = a => chaveLoteCmtu(a.lote) === chave && a.origem === "notificacao-cmtu";
+  const workspace = document.querySelector(".workspace");
+  importandoLote = true; workspace.inert = true;
+  try {
+    setStatus("Conferindo lote no armazenamento local e na AWS...");
+    const locais = await dbGetAll();
+    const remotos = await listarEvidenciasNuvem();
+    const todos = mesclarLocalComNuvem([...new Map([...locais,...autos].map(a=>[a.id,a])).values()],remotos);
+    const lote = todos.filter(pertence);
+    const protegidos = lote.filter(a=>a.status==="finalizado" || a.planilhaLinha || a.planilhaAcao);
+    if (protegidos.length) {
+      setStatus("Exclusão bloqueada: "+protegidos.length+" autos finalizados ou registrados na planilha. Nenhum registro foi excluído.",true); return;
+    }
+    if (!lote.length) { setStatus("Nenhum auto encontrado neste lote."); return; }
+    const confirmacao = prompt("Excluir definitivamente "+lote.length+" autos do lote '"+base.lote+"'? Outros lotes serão preservados. Esta ação não pode ser desfeita. Digite EXCLUIR para confirmar.");
+    if (confirmacao !== "EXCLUIR") { setStatus("Exclusão cancelada."); return; }
+    const idsRemotos = new Set(remotos.map(a=>a.id));
+    let falhas = 0;
+    for (let i=0;i<lote.length;i++) {
+      const a=lote[i];
+      setStatus("Excluindo auto "+(i+1)+"/"+lote.length+"...");
+      try { if(idsRemotos.has(a.id)) await excluirEvidenciaNuvem(a.id); }
+      catch(err) { console.warn("Falha ao excluir",a.id,err); falhas++; }
+    }
+    const verificados = await listarEvidenciasNuvem();
+    const restantes = new Set(verificados.map(a=>a.id));
+    let removidos=0;
+    for(const a of lote) {
+      if(restantes.has(a.id)) continue;
+      await dbDelete(a.id);
+      autos=autos.filter(x=>x.id!==a.id);
+      removidos++;
+    }
+    limparEditor();
+    $("buscaLista").value=""; $("filtroStatus").value="";
+    renderList();
+    if(ativos().length) await selectAuto(ativos()[0].id);
+    const ainda = verificados.filter(pertence).length;
+    setStatus(removidos+" de "+lote.length+" autos excluídos. "+ainda+" ainda na AWS."+((ainda || removidos!==lote.length)?" Não reimporte até concluir a limpeza.":" Lote limpo. Pode importar o PDF novamente."),Boolean(ainda || removidos!==lote.length));
+  } catch(err) { console.error(err); setStatus("Não foi possível concluir a limpeza: "+(err.message||err)+". Não reimporte até verificar o lote.",true); renderList(); }
+  finally { importandoLote=false; workspace.inert=false; }
+}
+
 async function deleteCurrent() {
   const auto = selected();
   if (!auto) return;
@@ -1850,9 +1900,7 @@ async function boot() {
     const nuvem = await listarEvidenciasNuvem();
     autos = mesclarLocalComNuvem(autos, nuvem).map((a) => enriquecerComCatalogos(a));
     const pendentes = autos.filter(pendenteNuvem).slice(0, 12);
-    pendentes.forEach((item) => {
-      gravarNaNuvem(item, { silencioso: true }).catch((err) => console.warn(err));
-    });
+    for (const item of pendentes) { if (!precisaMidiaNuvem(item)) await gravarNaNuvem(item, { silencioso: true }); }
   } catch (err) {
     console.warn(err);
     setStatus(`Lista da AWS indisponível: ${err.message || err}. Usando este computador.`, true);
@@ -1891,6 +1939,7 @@ async function boot() {
   });
   $("btnFinalizar").addEventListener("click", finalizeCurrent);
   $("btnExcluir").addEventListener("click", deleteCurrent);
+  $("btnExcluirLote").addEventListener("click", excluirLoteSelecionado);
   $("btnClosePreview").addEventListener("click", closePreview);
   $("btnPrintPreview").addEventListener("click", printPreview);
   $("previewModal").addEventListener("click", (e) => {
