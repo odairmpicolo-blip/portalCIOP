@@ -715,6 +715,8 @@ async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAu
 function chaveLoteCmtu(nome) { return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\.pdf$/i,"").replace(/\s+\(\d+\)$/,"").replace(/\s+/g," "); }
 
 async function importNotificationPdf(file, onProgress) {
+  const remotos = await listarEvidenciasNuvem();
+  autos = mesclarLocalComNuvem(autos, remotos).map(a=>enriquecerComCatalogos(a));
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
   const total = pdf.numPages;
@@ -722,7 +724,7 @@ async function importNotificationPdf(file, onProgress) {
   const loteEm = new Date().toISOString();
   const created = [], falhas = [];
   const esperados = Math.ceil(total / 2);
-  const existentes = autos.filter(a => a.origem === "notificacao-cmtu" && chaveLoteCmtu(a.lote) === chaveLoteCmtu(lote));
+  const existentes = autos.filter(a => chaveLoteCmtu(a.lote) === chaveLoteCmtu(lote) && Number(a.ordemPdf)>0);
   const porOrdem = new Map();
   for (const a of existentes) {
     const n = Number(a.ordemPdf);
@@ -1618,11 +1620,11 @@ async function finalizeCurrent() {
 async function excluirLoteSelecionado() {
   if (importandoLote) return;
   const base = selected();
-  if (!base || base.origem !== "notificacao-cmtu" || !base.lote) {
+  if (!base || (base.origem !== "notificacao-cmtu" && !(Number(base.ordemPdf)>0)) || !base.lote) {
     setStatus("Selecione um auto do lote CMTU que deseja excluir.",true); return;
   }
   const chave = chaveLoteCmtu(base.lote);
-  const pertence = a => chaveLoteCmtu(a.lote) === chave && a.origem === "notificacao-cmtu";
+  const pertence = a => chaveLoteCmtu(a.lote) === chave && (a.origem === "notificacao-cmtu" || Number(a.ordemPdf)>0);
   const workspace = document.querySelector(".workspace");
   importandoLote = true; workspace.inert = true;
   try {
@@ -1667,24 +1669,22 @@ async function excluirLoteSelecionado() {
 
 async function deleteCurrent() {
   const auto = selected();
-  if (!auto) return;
-  if (!confirm(`Excluir evidência do carro ${auto.carro || "—"}?`)) return;
+  if (!auto || importandoLote || auto.status==="finalizado") return;
+  if (!confirm("Excluir definitivamente "+rotuloAutoCapa(auto)+"?")) return;
+  const workspace=document.querySelector(".workspace"); importandoLote=true; workspace.inert=true;
   try {
-    await excluirEvidenciaNuvem(auto.id);
-  } catch (err) {
-    console.warn(err);
-  }
-  await dbDelete(auto.id);
-  autos = autos.filter((a) => a.id !== auto.id);
-  selectedId = ativos()[0]?.id || null;
-  if (selectedId) fillForm(selected());
-  else {
-    $("editorEmpty").hidden = false;
-    $("editorPanel").hidden = true;
-    if ($("actionsBar")) $("actionsBar").hidden = true;
-  }
-  renderList();
-  setStatus("Evidência excluída.");
+    setStatus("Verificando exclusão na AWS...");
+    const antes=await listarEvidenciasNuvem();
+    if(antes.some(a=>a.id===auto.id)) await excluirEvidenciaNuvem(auto.id);
+    const depois=await listarEvidenciasNuvem();
+    if(depois.some(a=>a.id===auto.id)) throw Error("Registro ainda presente na AWS");
+    await dbDelete(auto.id);
+    autos=autos.filter(a=>a.id!==auto.id);
+    limparEditor(); renderList();
+    if(ativos().length) await selectAuto(ativos()[0].id);
+    setStatus("Auto excluído da AWS e deste navegador.");
+  } catch(err) { setStatus("Exclusão não confirmada: "+(err.message||err)+". Registro preservado.",true); }
+  finally { importandoLote=false; workspace.inert=false; }
 }
 
 function dataChave(valor) {
@@ -1892,19 +1892,21 @@ async function boot() {
       setStatus("Funcionários indisponíveis no momento — preencha a matrícula manualmente.", true);
     })
   ]);
-  wireDropZone($("dropImport"), $("fileImport"), handleFiles);
-  wireDropZone($("dropImages"), $("fileImages"), addImages);
+
 
   autos = (await dbGetAll()).map((a) => enriquecerComCatalogos(a));
   try {
     const nuvem = await listarEvidenciasNuvem();
     autos = mesclarLocalComNuvem(autos, nuvem).map((a) => enriquecerComCatalogos(a));
-    const pendentes = autos.filter(pendenteNuvem).slice(0, 12);
-    for (const item of pendentes) { if (!precisaMidiaNuvem(item)) await gravarNaNuvem(item, { silencioso: true }); }
+    // Não recriar automaticamente registros ausentes na AWS. A sincronização é explícita.
+    const pendentes = autos.filter(pendenteNuvem);
+    if(pendentes.length) setStatus(`${pendentes.length} autos locais com sincronização pendente. Confira antes de salvar.`);
   } catch (err) {
     console.warn(err);
     setStatus(`Lista da AWS indisponível: ${err.message || err}. Usando este computador.`, true);
   }
+  wireDropZone($("dropImport"), $("fileImport"), handleFiles);
+  wireDropZone($("dropImages"), $("fileImages"), addImages);
   autos.sort(compareOrdemPdf);
   renderList();
   const idUrl = new URLSearchParams(window.location.search).get("id");
