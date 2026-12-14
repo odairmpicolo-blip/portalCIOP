@@ -77,6 +77,8 @@ async function atualizarListaAws() {
   const remotos = await listarEvidenciasNuvem();
   idsAws = new Set(remotos.map(a=>a.id));
   autos = mesclarLocalComNuvem(autos, remotos).map(a=>enriquecerComCatalogos(a));
+  const metaPorId = new Map(remotos.map(m=>[m.id,m]));
+  for(const a of autos) { const m=metaPorId.get(a.id); if(m) a.status=m.status || "rascunho"; }
   awsOnline = true;
   atualizarOrigem();
   return remotos;
@@ -817,7 +819,7 @@ async function importNotificationPdf(file, onProgress) {
       falhas.push(ordem);
     } finally { pageNotif?.cleanup(); pageAutoObj?.cleanup(); }
   }
-  return {created, falhas, esperados, existentes: existentes.length};
+  return {created, falhas, esperados, existentes: existentes.length, lote};
   } finally { try { if(worker) await worker.terminate(); } finally { await pdf.destroy(); } }
 }
 
@@ -1049,7 +1051,7 @@ function renderList() {
     list.appendChild(el);
   });
 
-  $("listaContagem").textContent = `Exibindo ${filtered.length} de ${ativos().length} autos ativos`;
+  $("listaContagem").textContent = `Exibindo ${filtered.length} de ${ativos().length} autos ${verLocais ? "locais" : "ativos na AWS"}`;
   atualizarOrigem();
   $("kpiTotal").textContent = String(ativos().length);
   $("kpiArquivo").textContent = String(listaOficial().filter(a=>a.status==="finalizado").length);
@@ -1830,8 +1832,8 @@ async function handleFiles(fileList) {
       }
     }
     renderList();
-    const lotes = new Set(loteCriado.map(a=>chaveLoteCmtu(a.lote)));
-    const paraNuvem = resultados.length ? autos.filter(a=>lotes.has(chaveLoteCmtu(a.lote)) && pendenteNuvem(a) && !precisaMidiaNuvem(a)) : selected() && !precisaMidiaNuvem(selected()) ? [selected()] : [];
+    const lotes = new Set(resultados.map(r=>chaveLoteCmtu(r.lote)));
+    const paraNuvem = resultados.length ? loteCriado.filter(a=>pendenteNuvem(a) && !precisaMidiaNuvem(a)) : selected() && !precisaMidiaNuvem(selected()) ? [selected()] : [];
     let falhasNuvem = 0;
     for (let n=0;n<paraNuvem.length;n++) {
       setStatus(`Sincronizando auto ${n+1}/${paraNuvem.length} com a AWS...`);
