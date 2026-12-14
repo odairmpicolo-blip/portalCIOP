@@ -62,6 +62,29 @@ const AUTUACOES_PLANILHA_URL =
 
 let db;
 let autos = [];
+let idsAws = new Set();
+let awsOnline = false;
+let verLocais = false;
+function atualizarOrigem() {
+  const el = $("origemDados");
+  if (!el) return;
+  const locais = autos.filter(a=>!idsAws.has(a.id)).length;
+  el.textContent = awsOnline ? "AWS: "+idsAws.size+" registros · "+locais+" somente neste navegador" : "AWS indisponível · "+autos.length+" registros locais preservados";
+  $("btnLocais").textContent = verLocais ? "Voltar à lista AWS" : "Recuperação local ("+locais+")";
+  $("btnLocais").disabled = !awsOnline;
+}
+async function atualizarListaAws() {
+  const remotos = await listarEvidenciasNuvem();
+  idsAws = new Set(remotos.map(a=>a.id));
+  autos = mesclarLocalComNuvem(autos, remotos).map(a=>enriquecerComCatalogos(a));
+  const metaPorId = new Map(remotos.map(m=>[m.id,m]));
+  for(const a of autos) { const m=metaPorId.get(a.id); if(m) a.status=m.status || "rascunho"; }
+  awsOnline = true;
+  atualizarOrigem();
+  return remotos;
+}
+function listaOficial() { return awsOnline ? autos.filter(a=>idsAws.has(a.id)) : []; }
+
 let selectedId = null;
 let dirty = false;
 let funcionarios = [];
@@ -715,16 +738,16 @@ async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAu
 function chaveLoteCmtu(nome) { return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\.pdf$/i,"").replace(/\s+\(\d+\)$/,"").replace(/\s+/g," "); }
 
 async function importNotificationPdf(file, onProgress) {
-  const remotos = await listarEvidenciasNuvem();
-  autos = mesclarLocalComNuvem(autos, remotos).map(a=>enriquecerComCatalogos(a));
+  await atualizarListaAws();
   const buffer = await file.arrayBuffer();
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer)),x=>x.toString(16).padStart(2,"0")).join("");
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
   const total = pdf.numPages;
   const lote = file.name.replace(/\.pdf$/i, "");
   const loteEm = new Date().toISOString();
   const created = [], falhas = [];
   const esperados = Math.ceil(total / 2);
-  const existentes = autos.filter(a => chaveLoteCmtu(a.lote) === chaveLoteCmtu(lote) && Number(a.ordemPdf)>0);
+  const existentes = autos.filter(a => (String(a.id).startsWith("cmtu_"+hash+"_") || chaveLoteCmtu(a.lote) === chaveLoteCmtu(lote)) && Number(a.ordemPdf)>0);
   const porOrdem = new Map();
   for (const a of existentes) {
     const n = Number(a.ordemPdf);
@@ -758,6 +781,7 @@ async function importNotificationPdf(file, onProgress) {
     const paginaAuto = autoPage !== notifPage ? await renderPdfPage(pdf, autoPage, 1.25) : "";
 
     const item = blankAuto({
+        id: "cmtu_"+hash+"_"+ordem,
         lote,
         loteEm,
         ordemPdf: ordem,
@@ -787,6 +811,7 @@ async function importNotificationPdf(file, onProgress) {
     created.push(item);
     autos.push(item);
     porOrdem.set(ordem,item);
+    await gravarNaNuvem(item, {silencioso:true});
     renderList();
     await new Promise(resolve => setTimeout(resolve,0));
     } catch(err) {
@@ -794,7 +819,7 @@ async function importNotificationPdf(file, onProgress) {
       falhas.push(ordem);
     } finally { pageNotif?.cleanup(); pageAutoObj?.cleanup(); }
   }
-  return {created, falhas, esperados, existentes: existentes.length};
+  return {created, falhas, esperados, existentes: existentes.length, lote};
   } finally { try { if(worker) await worker.terminate(); } finally { await pdf.destroy(); } }
 }
 
@@ -982,7 +1007,7 @@ function renderImageGrid(auto) {
   });
 }
 
-function ativos() { return autos.filter(a => a.status !== "finalizado"); }
+function ativos() { return (verLocais && awsOnline ? autos.filter(a=>!idsAws.has(a.id)) : listaOficial()).filter(a=>a.status!=="finalizado"); }
 
 function limparEditor() {
   selectedId = null; dirty = false;
@@ -1026,10 +1051,11 @@ function renderList() {
     list.appendChild(el);
   });
 
-  $("listaContagem").textContent = `Exibindo ${filtered.length} de ${ativos().length} autos ativos`;
+  $("listaContagem").textContent = `Exibindo ${filtered.length} de ${ativos().length} autos ${verLocais ? "locais" : "ativos na AWS"}`;
+  atualizarOrigem();
   $("kpiTotal").textContent = String(ativos().length);
-  $("kpiArquivo").textContent = String(autos.length - ativos().length);
-  $("kpiProntos").textContent = String(autos.filter((a) => a.status === "pronto").length);
+  $("kpiArquivo").textContent = String(listaOficial().filter(a=>a.status==="finalizado").length);
+  $("kpiProntos").textContent = String(ativos().filter((a) => a.status === "pronto").length);
   $("kpiRascunhos").textContent = String(ativos().filter((a) => a.status !== "pronto").length);
 }
 
@@ -1046,7 +1072,9 @@ async function gravarNaNuvem(auto, { silencioso = false } = {}) {
   if (!silencioso) setStatus("Enviando ficha para a nuvem...");
   try {
     await salvarEvidenciaNuvem(auto);
+    idsAws.add(auto.id);
     await dbPut(auto);
+    atualizarOrigem();
     return true;
   } catch (err) {
     console.warn(err);
@@ -1084,6 +1112,8 @@ async function saveCurrent() {
   dirty = false;
   renderList();
   const nuvemOk = await gravarNaNuvem(auto);
+  if (!nuvemOk) { setStatus("Alterações preservadas localmente; não registradas na planilha. Tente salvar novamente.",true); return; }
+  renderList();
   setStatus(nuvemOk ? "Salvo na nuvem. Registrando na planilha..." : "Registrando na planilha...");
   try {
     const planilha = await registrarNaPlanilha(auto);
@@ -1656,6 +1686,7 @@ async function excluirLoteSelecionado() {
       if(restantes.has(a.id)) continue;
       await dbDelete(a.id);
       autos=autos.filter(x=>x.id!==a.id);
+      idsAws.delete(a.id);
       removidos++;
     }
     limparEditor();
@@ -1681,6 +1712,7 @@ async function deleteCurrent() {
     if(depois.some(a=>a.id===auto.id)) throw Error("Registro ainda presente na AWS");
     await dbDelete(auto.id);
     autos=autos.filter(a=>a.id!==auto.id);
+    idsAws.delete(auto.id);
     limparEditor(); renderList();
     if(ativos().length) await selectAuto(ativos()[0].id);
     setStatus("Auto excluído da AWS e deste navegador.");
@@ -1720,6 +1752,7 @@ let importandoLote = false;
 async function handleFiles(fileList) {
   const files = [...fileList];
   if (!files.length || importandoLote) return;
+  if (!awsOnline) { setStatus("Conecte à AWS antes de importar. Use Atualizar AWS.",true); return; }
   importandoLote = true;
   const workspace = document.querySelector(".workspace"); workspace.inert = true;
   if (selected()?.status === "finalizado") limparEditor();
@@ -1799,15 +1832,17 @@ async function handleFiles(fileList) {
       }
     }
     renderList();
-    const lotes = new Set(loteCriado.map(a=>chaveLoteCmtu(a.lote)));
-    const paraNuvem = resultados.length ? autos.filter(a=>lotes.has(chaveLoteCmtu(a.lote)) && pendenteNuvem(a) && !precisaMidiaNuvem(a)) : selected() && !precisaMidiaNuvem(selected()) ? [selected()] : [];
+    const lotes = new Set(resultados.map(r=>chaveLoteCmtu(r.lote)));
+    const paraNuvem = resultados.length ? loteCriado.filter(a=>pendenteNuvem(a) && !precisaMidiaNuvem(a)) : selected() && !precisaMidiaNuvem(selected()) ? [selected()] : [];
     let falhasNuvem = 0;
     for (let n=0;n<paraNuvem.length;n++) {
       setStatus(`Sincronizando auto ${n+1}/${paraNuvem.length} com a AWS...`);
       if (!await gravarNaNuvem(paraNuvem[n], { silencioso: true })) falhasNuvem++;
     }
     if(resultados.length) {
-      const total = resultados.reduce((n,r)=>n+r.esperados,0), salvos = resultados.reduce((n,r)=>n+r.existentes+r.created.length,0);
+      await atualizarListaAws();
+      const total = resultados.reduce((n,r)=>n+r.esperados,0), salvos = listaOficial().filter(a=>lotes.has(chaveLoteCmtu(a.lote))).length;
+      renderList();
       const faltam = resultados.flatMap(r=>r.falhas);
       const revisar = loteCriado.filter(a=>!a.protocolo || !a.autoId).length;
       setStatus(`${salvos}/${total} autos no lote · ${loteCriado.length} novos · ${revisar} para conferir.${faltam.length ? " Pares com falha: "+faltam.join(", ")+". Reimporte o mesmo PDF para recuperar." : ""}${falhasNuvem ? " "+falhasNuvem+" autos salvos localmente, pendentes de AWS." : ""}`, Boolean(faltam.length || falhasNuvem || revisar));
@@ -1897,14 +1932,13 @@ async function boot() {
 
   autos = (await dbGetAll()).map((a) => enriquecerComCatalogos(a));
   try {
-    const nuvem = await listarEvidenciasNuvem();
-    autos = mesclarLocalComNuvem(autos, nuvem).map((a) => enriquecerComCatalogos(a));
+    await atualizarListaAws();
     // Não recriar automaticamente registros ausentes na AWS. A sincronização é explícita.
     const pendentes = autos.filter(pendenteNuvem);
     if(pendentes.length) setStatus(`${pendentes.length} autos locais com sincronização pendente. Confira antes de salvar.`);
   } catch (err) {
     console.warn(err);
-    setStatus(`Lista da AWS indisponível: ${err.message || err}. Usando este computador.`, true);
+    awsOnline=false; setStatus(`Lista da AWS indisponível: ${err.message || err}. Dados locais preservados; importação bloqueada.`, true);
   }
   wireDropZone($("dropImport"), $("fileImport"), handleFiles);
   wireDropZone($("dropImages"), $("fileImages"), addImages);
@@ -1919,13 +1953,20 @@ async function boot() {
     if ($("actionsBar")) $("actionsBar").hidden = true;
   }
 
+  $("btnAtualizarAws").addEventListener("click", async()=>{
+    if(importandoLote || dirty) {setStatus("Salve a ficha atual antes de atualizar.",true);return;}
+    try {await atualizarListaAws(); verLocais=false; limparEditor(); renderList(); if(ativos().length) await selectAuto(ativos()[0].id); setStatus("Lista AWS atualizada.");} catch(err){awsOnline=false;renderList();setStatus("AWS indisponível: "+err.message,true);}
+  });
+  $("btnLocais").addEventListener("click",async()=>{if(dirty || importandoLote)return;verLocais=!verLocais;limparEditor();renderList();if(ativos().length)await selectAuto(ativos()[0].id);});
   $("buscaLista").addEventListener("input", renderList);
   $("filtroStatus").addEventListener("change", renderList);
   document.querySelectorAll("[data-status-filter]").forEach(btn => btn.addEventListener("click", () => { $("filtroStatus").value = btn.dataset.statusFilter; renderList(); }));
   $("btnNovo").addEventListener("click", async () => {
+    if(!awsOnline){setStatus("AWS indisponível.",true);return;}
     const item = blankAuto({ lote: "manual" });
     await dbPut(item);
     autos.unshift(item);
+    await gravarNaNuvem(item);
     selectAuto(item.id);
     setStatus("Novo auto criado.");
   });
