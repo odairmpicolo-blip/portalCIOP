@@ -267,6 +267,7 @@ async function carregarAutuacoes() {
 function catalogoDoAuto(auto) {
   const notif = String(auto.notificacao || auto.protocolo || "").trim();
   const autoId = String(auto.autoId || "").replace(/^0+/, "");
+  if (auto.origem === "notificacao-cmtu" && (!notif || !autoId)) return null;
   if (notif && autoId) {
     const hit = autuacoesIndex.get(`${notif}#${autoId}`);
     return hit || null;
@@ -729,7 +730,9 @@ async function importNotificationPdf(file, onProgress) {
     const textNotif = await extractPageText(pageNotif);
     const textAuto = pageAutoObj ? await extractPageText(pageAutoObj) : "";
     const hints = extractAutoHints(textNotif, textAuto);
-    Object.assign(hints, await identificarParCmtu(worker,pageNotif,pageAutoObj,textNotif,textAuto));
+    const identidade = await identificarParCmtu(worker,pageNotif,pageAutoObj,textNotif,textAuto);
+    if (identidade.protocolo !== hints.protocolo || identidade.autoId !== hints.autoId) hints.data = extrairDataLavratura(textNotif);
+    Object.assign(hints, identidade);
     const paginaNotif = await renderPdfPage(pdf, notifPage, 1.15);
     const paginaAuto = autoPage !== notifPage ? await renderPdfPage(pdf, autoPage, 1.25) : "";
 
@@ -1542,8 +1545,8 @@ async function finalizeCurrent() {
   if (!auto || auto.status === "finalizado") return;
   const protocolo = $("fProtocolo").value.trim();
   const numero = numeroAutoId($("fAutoNumero").value);
-  if (!/^\d{5}\/20\d{2}$/.test(protocolo) || !numero) { setStatus("Confira o número da notificação e do auto antes de finalizar.", true); return; }
-  if (!confirm(`Confira com as imagens originais: ${protocolo} Nº${String(numero).padStart(6,"0")}. Finalizar e arquivar?`)) return;
+  if (auto.origem === "notificacao-cmtu" && (!/^\d{5}\/20\d{2}$/.test(protocolo) || !numero || numero.length > 6)) { setStatus("Confira o número da notificação e do auto antes de finalizar.", true); return; }
+  if (!confirm(auto.origem === "notificacao-cmtu" ? `Confira com as imagens originais: ${protocolo} Nº${String(numero).padStart(6,"0")}. Finalizar e arquivar?` : "Finalizar este auto e enviá-lo ao Arquivo?")) return;
   const btn = $("btnFinalizar"); btn.disabled = true;
   const workspace = document.querySelector(".workspace"); workspace.inert = true;
   try {
