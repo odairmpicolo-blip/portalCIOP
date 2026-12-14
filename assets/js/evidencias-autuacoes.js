@@ -635,7 +635,8 @@ async function renderPdfPage(pdf, pageNumber, scale = 1.35) {
   canvas.width = viewport.width;
   canvas.height = viewport.height;
   await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-  return canvas.toDataURL("image/jpeg", 0.82);
+  try { return canvas.toDataURL("image/jpeg", 0.82); }
+  finally { canvas.width = canvas.height = 0; page.cleanup(); }
 }
 
 // OCR local no navegador: somente recortes dos identificadores, sem envio do PDF.
@@ -694,11 +695,11 @@ async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAu
     try {
       await worker.setParameters({tessedit_char_whitelist:"", tessedit_pageseg_mode:"6"});
       const capa=await recorteCmtu(pageNotif,.025,.075,.67,.27);
-      const a=await worker.recognize(capa);
+      let a; try { a=await worker.recognize(capa); } finally { capa.width=capa.height=0; }
       if(a.data.confidence>=65) protocolo=numeroNotificacaoCmtu(a.data.text);
       await worker.setParameters({tessedit_char_whitelist:"0123456789", tessedit_pageseg_mode:"7"});
       const selo=await recorteCmtu(pageAuto,.64,.065,.32,.12,true);
-      const b=await worker.recognize(selo);
+      let b; try { b=await worker.recognize(selo); } finally { selo.width=selo.height=0; }
       if(b.data.confidence>=65) autoId=numeroCarimboCmtu(b.data.text);
     } catch(err){console.warn("Leitura visual CMTU:",err);}
   }
@@ -711,22 +712,40 @@ async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAu
   return {protocolo,notificacao:protocolo,autoId,autoNumero:rotuloAutoCapa({protocolo,autoId})};
 }
 
+function chaveLoteCmtu(nome) { return String(nome || "").normalize("NFC").trim().toLowerCase(); }
+
 async function importNotificationPdf(file, onProgress) {
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
   const total = pdf.numPages;
   const lote = file.name.replace(/\.pdf$/i, "");
   const loteEm = new Date().toISOString();
-  const created = [];
+  const created = [], falhas = [];
+  const esperados = Math.ceil(total / 2);
+  const existentes = autos.filter(a => a.origem === "notificacao-cmtu" && chaveLoteCmtu(a.lote) === chaveLoteCmtu(lote));
+  const porOrdem = new Map();
+  for (const a of existentes) {
+    const n = Number(a.ordemPdf);
+    if (!Number.isInteger(n) || n < 1 || n > esperados || porOrdem.has(n)) {
+      await pdf.destroy();
+      throw new Error("Lote com ordem de páginas ambígua ou duplicada. Confira os autos existentes antes de reimportar.");
+    }
+    porOrdem.set(n,a);
+  }
+  if (existentes.length && !confirm(`Este lote já tem ${existentes.length} de ${esperados} autos. Confirma que é o mesmo PDF? Apenas os pares faltantes serão importados.`)) { await pdf.destroy(); return {created, falhas, esperados, cancelado:true}; }
   let worker = null;
   try { worker = await criarOcrCmtu(); } catch(err) { console.warn("OCR indisponível; confira os identificadores.",err); }
   try {
   for (let i = 1; i <= total; i += 2) {
-    if (onProgress) onProgress(i, total);
+    const ordem = (i+1)/2;
+    if (onProgress) onProgress(ordem, esperados);
+    if (porOrdem.has(ordem)) continue;
+    let pageNotif, pageAutoObj;
+    try {
     const notifPage = i;
     const autoPage = Math.min(i + 1, total);
-    const pageNotif = await pdf.getPage(notifPage);
-    const pageAutoObj = autoPage !== notifPage ? await pdf.getPage(autoPage) : null;
+    pageNotif = await pdf.getPage(notifPage);
+    pageAutoObj = autoPage !== notifPage ? await pdf.getPage(autoPage) : null;
     const textNotif = await extractPageText(pageNotif);
     const textAuto = pageAutoObj ? await extractPageText(pageAutoObj) : "";
     const hints = extractAutoHints(textNotif, textAuto);
@@ -739,7 +758,7 @@ async function importNotificationPdf(file, onProgress) {
     const item = blankAuto({
         lote,
         loteEm,
-        ordemPdf: created.length + 1,
+        ordemPdf: ordem,
         origem: "notificacao-cmtu",
         autoNumero: hints.autoNumero,
         notificacao: hints.notificacao,
@@ -762,11 +781,19 @@ async function importNotificationPdf(file, onProgress) {
     if (item.horario && !item.texto2) {
       item.texto2 = `Horário de tabela CMTU - ${item.horario}`;
     }
-    created.push(item);
     await dbPut(item);
+    created.push(item);
+    autos.push(item);
+    porOrdem.set(ordem,item);
+    renderList();
+    await new Promise(resolve => setTimeout(resolve,0));
+    } catch(err) {
+      console.warn(`Falha no par ${ordem}:`,err);
+      falhas.push(ordem);
+    } finally { pageNotif?.cleanup(); pageAutoObj?.cleanup(); }
   }
-  return created;
-  } finally { if(worker) await worker.terminate(); await pdf.destroy(); }
+  return {created, falhas, esperados, existentes: existentes.length};
+  } finally { try { if(worker) await worker.terminate(); } finally { await pdf.destroy(); } }
 }
 
 async function importEvidencePdf(file) {
@@ -1638,12 +1665,16 @@ function acharAutoDoLote(lote, parsed) {
   return lista[0] || null;
 }
 
+let importandoLote = false;
 async function handleFiles(fileList) {
   const files = [...fileList];
-  if (!files.length) return;
+  if (!files.length || importandoLote) return;
+  importandoLote = true;
+  const workspace = document.querySelector(".workspace"); workspace.inert = true;
   if (selected()?.status === "finalizado") limparEditor();
   setStatus("Processando arquivos...");
   const loteCriado = [];
+  const resultados = [];
   try {
     for (const file of files) {
       const lower = file.name.toLowerCase();
@@ -1673,15 +1704,17 @@ async function handleFiles(fileList) {
 
       if (isNotif && !parseEvidenceFilename(file.name)) {
         setStatus(`Lendo notificação CMTU (${file.name})...`);
-        const created = await importNotificationPdf(file, (cur, total) => {
-          setStatus(`Replicando autos ${Math.min(cur + 1, total)}/${total}...`);
+        const resultado = await importNotificationPdf(file, (cur, total) => {
+          setStatus(`Processando auto ${cur}/${total}...`);
         });
+        if (resultado.cancelado) { setStatus("Importação cancelada."); continue; }
+        const {created, falhas, esperados, existentes} = resultado;
+        resultados.push(resultado);
         loteCriado.push(...created);
-        autos = created.concat(autos);
         selectedId = created[0]?.id || selectedId;
         if (selectedId) fillForm(selected());
         const revisar = created.filter(a => !a.protocolo || !a.autoId).length;
-        setStatus(`${created.length} autos importados · ${revisar} precisam de conferência dos números. Confira as imagens antes de finalizar.`, revisar > 0);
+        setStatus(`${existentes+created.length}/${esperados} autos no lote · ${revisar} novos precisam de conferência.${falhas.length ? " Pares com falha: "+falhas.join(", ") : ""}`, falhas.length > 0 || revisar > 0);
       } else {
         const parsed = parseEvidenceFilename(file.name);
         const alvo = acharAutoDoLote(loteCriado, parsed);
@@ -1713,14 +1746,23 @@ async function handleFiles(fileList) {
       }
     }
     renderList();
-    const paraNuvem = loteCriado.length ? loteCriado : selected() ? [selected()] : [];
-    for (const item of paraNuvem) {
-      await gravarNaNuvem(item, { silencioso: true });
+    const paraNuvem = resultados.length ? loteCriado : selected() ? [selected()] : [];
+    let falhasNuvem = 0;
+    for (let n=0;n<paraNuvem.length;n++) {
+      setStatus(`Sincronizando auto ${n+1}/${paraNuvem.length} com a AWS...`);
+      if (!await gravarNaNuvem(paraNuvem[n], { silencioso: true })) falhasNuvem++;
+    }
+    if(resultados.length) {
+      const total = resultados.reduce((n,r)=>n+r.esperados,0), salvos = resultados.reduce((n,r)=>n+r.existentes+r.created.length,0);
+      const faltam = resultados.flatMap(r=>r.falhas);
+      const revisar = loteCriado.filter(a=>!a.protocolo || !a.autoId).length;
+      setStatus(`${salvos}/${total} autos no lote · ${loteCriado.length} novos · ${revisar} para conferir.${faltam.length ? " Pares com falha: "+faltam.join(", ")+". Reimporte o mesmo PDF para recuperar." : ""}${falhasNuvem ? " "+falhasNuvem+" novos salvos localmente, pendentes de AWS." : ""}`, Boolean(faltam.length || falhasNuvem || revisar));
     }
   } catch (err) {
     console.error(err);
-    setStatus(`Falha ao importar: ${err.message || err}`, true);
-  }
+    setStatus(`Falha ao importar: ${err.message || err}. Autos já gravados foram preservados.`, true);
+    renderList();
+  } finally { importandoLote = false; workspace.inert = false; }
 }
 
 function wireDropZone(zone, input, handler) {
