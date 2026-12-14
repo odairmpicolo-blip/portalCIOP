@@ -521,6 +521,16 @@ html.dk-dark body .side::-webkit-scrollbar-thumb {background:#64748b; border:3px
  html body:has(#listaAutos) .workspace {grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,40%) minmax(0,1fr); gap:8px;}
 }
 </style>
+<style>
+html body:has(#listaAutos) .acoes-auto-compactas{display:flex;align-items:center;gap:6px;width:100%;flex-wrap:nowrap}
+html body:has(#listaAutos) .acoes-auto-compactas #btnNovo{flex:1 1 auto;min-width:0;padding:8px 6px!important;white-space:nowrap}
+html body:has(#listaAutos) .acoes-auto-compactas .botao-sync-compacto{position:relative;flex:0 0 34px;width:34px!important;height:34px!important;min-height:34px!important;min-width:34px!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;border-radius:9px!important;box-shadow:none!important}
+html body:has(#listaAutos) .botao-sync-compacto svg{flex-shrink:0;pointer-events:none}
+html body:has(#listaAutos) .botao-sync-compacto:disabled{opacity:.45;cursor:not-allowed}
+html body:has(#listaAutos) .botao-sync-compacto[aria-pressed="true"]{outline:2px solid var(--blue);outline-offset:1px}
+#locaisQuantidade{position:absolute;top:-5px;right:-5px;background:var(--blue);color:white;font-size:9px;font-weight:700;line-height:14px;min-width:14px;padding:0 3px;border-radius:10px;pointer-events:none}
+.origem-dados-compacta{padding:7px 12px 0;font-size:10px;font-weight:600;line-height:1.4;color:var(--ink-faint);overflow-wrap:anywhere}
+</style>
 </head>
 <body data-require-usuarios="odair.marin@icloud.com" data-require-somente-usuarios="true">
 <div class="body-bg-wall" aria-hidden="true"></div>
@@ -555,10 +565,14 @@ html.dk-dark body .side::-webkit-scrollbar-thumb {background:#64748b; border:3px
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
         <a class="btn btn-secondary btn-sm" href="evidencias-historico.html">Arquivo de autos</a>
         <a class="btn btn-secondary btn-sm" href="../index.html">Portal</a>
-        <button class="btn btn-primary btn-sm" type="button" id="btnNovo">+ Novo auto</button>
+        <div class="acoes-auto-compactas">
+          <button class="btn btn-primary btn-sm" type="button" id="btnNovo">+ Novo auto</button>
+          <button type="button" class="btn btn-secondary btn-sm botao-sync-compacto" id="btnAtualizarAws" title="Atualizar AWS" aria-label="Atualizar AWS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-2L20 12M4 12l2.1 6A7 7 0 0 0 18 16"/></svg></button>
+          <button type="button" class="btn btn-secondary btn-sm botao-sync-compacto" id="btnLocais" title="Recuperação local" aria-label="Recuperação local" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14l3 10v4H2v-4L5 5Z"/><path d="M2 15h20M6 17h.01M10 17h.01"/></svg><span id="locaisQuantidade" hidden></span></button>
+        </div>
       </div>
     </div>
-    <div style="padding:10px 12px;display:grid;gap:6px"><div id="origemDados" role="status" style="font-size:11px;font-weight:700">Consultando AWS...</div><button type="button" class="btn btn-secondary btn-sm" id="btnAtualizarAws">Atualizar AWS</button><button type="button" class="btn btn-secondary btn-sm" id="btnLocais" disabled>Recuperação local</button></div>
+    <div id="origemDados" role="status" class="origem-dados-compacta">Consultando AWS...</div>
     <div class="work-kpis" aria-label="Indicadores de autos">
       <button type="button" class="work-kpi" data-status-filter=""><span>Ativos</span><b id="kpiTotal">0</b></button>
       <button type="button" class="work-kpi" data-status-filter="pendente"><span>Em elaboração</span><b id="kpiRascunhos">0</b></button>
@@ -720,7 +734,7 @@ html.dk-dark body .side::-webkit-scrollbar-thumb {background:#64748b; border:3px
 
     <div id="pdfOffscreen" aria-hidden="true"></div>
 <script src="../assets/js/veiculos-placa-data.js?v=20260717e"></script>
-<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214aws7"></script>
+<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214compact8"></script>
 <script src="../assets/js/portal-futuristic.js?v=20261022home" defer></script>
 </body>
 </html>
