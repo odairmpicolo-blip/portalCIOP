@@ -1676,6 +1676,8 @@ async function handleFiles(fileList) {
   const loteCriado = [];
   const resultados = [];
   try {
+    if (dirty && selected()) { readFormInto(selected()); await dbPut(selected()); dirty = false; }
+    $("buscaLista").value = ""; $("filtroStatus").value = ""; renderList();
     for (const file of files) {
       const lower = file.name.toLowerCase();
       if (!lower.endsWith(".pdf") && !file.type.startsWith("image/")) {
@@ -1746,7 +1748,8 @@ async function handleFiles(fileList) {
       }
     }
     renderList();
-    const paraNuvem = resultados.length ? loteCriado : selected() ? [selected()] : [];
+    const lotes = new Set(loteCriado.map(a=>chaveLoteCmtu(a.lote)));
+    const paraNuvem = resultados.length ? autos.filter(a=>lotes.has(chaveLoteCmtu(a.lote)) && pendenteNuvem(a) && !precisaMidiaNuvem(a)) : selected() && !precisaMidiaNuvem(selected()) ? [selected()] : [];
     let falhasNuvem = 0;
     for (let n=0;n<paraNuvem.length;n++) {
       setStatus(`Sincronizando auto ${n+1}/${paraNuvem.length} com a AWS...`);
@@ -1756,7 +1759,7 @@ async function handleFiles(fileList) {
       const total = resultados.reduce((n,r)=>n+r.esperados,0), salvos = resultados.reduce((n,r)=>n+r.existentes+r.created.length,0);
       const faltam = resultados.flatMap(r=>r.falhas);
       const revisar = loteCriado.filter(a=>!a.protocolo || !a.autoId).length;
-      setStatus(`${salvos}/${total} autos no lote · ${loteCriado.length} novos · ${revisar} para conferir.${faltam.length ? " Pares com falha: "+faltam.join(", ")+". Reimporte o mesmo PDF para recuperar." : ""}${falhasNuvem ? " "+falhasNuvem+" novos salvos localmente, pendentes de AWS." : ""}`, Boolean(faltam.length || falhasNuvem || revisar));
+      setStatus(`${salvos}/${total} autos no lote · ${loteCriado.length} novos · ${revisar} para conferir.${faltam.length ? " Pares com falha: "+faltam.join(", ")+". Reimporte o mesmo PDF para recuperar." : ""}${falhasNuvem ? " "+falhasNuvem+" autos salvos localmente, pendentes de AWS." : ""}`, Boolean(faltam.length || falhasNuvem || revisar));
     }
   } catch (err) {
     console.error(err);
