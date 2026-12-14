@@ -96,7 +96,7 @@ let funcionarios = [];
 let autuacoesIndex = new Map();
 let autuacoesPorAuto = new Map();
 // Agentes cadastrados antes de constarem no histórico de autuações.
-const AGENTES_CMTU_ADICIONAIS = ["MARCELO CAMPIOTO PAULINO"];
+const AGENTES_CMTU_ADICIONAIS = ["MARCELO CAMPIOTTO PAULINO"];
 let agentesCmtu = [...AGENTES_CMTU_ADICIONAIS];
 let motivosCmtu = [];
 let linhasPorCodigo = new Map();
