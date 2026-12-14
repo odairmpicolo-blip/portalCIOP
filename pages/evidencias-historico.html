@@ -6,7 +6,7 @@
 <style id="portalAuthBootStyle">.portal-auth-pending body > :not(#portalLoadingOverlay){pointer-events:none!important;}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Histórico de Evidências | Portal CIOP</title>
+<title>Arquivo de Autos | Portal CIOP</title>
 <style>
 :root{--blue:#06245c;--blue2:#0b3a8a;--orange:#ff6b00;--bg:#f5f7fb;--border:#dfe5ef;--text:#101828;--muted:#3f4757;--white:#fff}
 *{box-sizing:border-box}
@@ -61,15 +61,28 @@ td{color:#1f2937;font-weight:600}
 <script src="../assets/js/loading.js?v=20261029logo1"></script>
 <script type="module" src="../assets/js/auth.js?v=20261030sess2"></script>
 <script src="../assets/js/portal-senha.js" defer></script>
-</head>
+<style>
+.archive-title{margin:0;color:var(--blue);font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em}
+body .container{max-width:1600px;padding:0 24px}body .panel{padding:24px;border-radius:20px}
+.archive-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;margin-top:20px}
+.archive-kpis button{display:grid;gap:8px;text-align:left;padding:16px;border:1px solid var(--border);border-radius:14px;background:#f8fafc;color:var(--text);cursor:pointer;font:inherit}
+.archive-kpis button:hover,.archive-kpis button:focus-visible{outline:2px solid #2563eb}
+.archive-kpis span{font-size:12px;font-weight:700}.archive-kpis strong{font-size:28px;color:var(--blue)}
+.filters select{min-height:40px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;font:inherit;color:var(--text);background:var(--white)}
+body .table-wrap{max-height:65vh}body th{position:sticky;top:0;z-index:1}body tbody tr:hover{background:#eff6ff}body td{line-height:1.5}
+html.dk-dark .archive-title,html.dk-dark .archive-kpis strong{color:#dbeafe}
+html.dk-dark .archive-kpis button,html.dk-dark .filters select,html.dk-dark .field input{background:#17243a;color:#e2e8f0;border-color:#334155}
+html.dk-dark tbody tr:hover{background:#1e3a5f}
+@media(max-width:720px){body .container{padding:0 12px}body .panel{padding:16px}.filters .field{flex:1 1 140px}.filters .field.grow{flex-basis:100%}}
+</style></head>
 <body data-modulo="evidencias" data-require-usuarios="odair.marin@icloud.com" data-require-somente-usuarios="true">
 <div class="body-bg-wall" aria-hidden="true"></div>
 <div class="body-bg-stain" aria-hidden="true"></div>
 <header class="header">
   <a class="portal-brand-mark" href="../index.html" aria-label="Portal CIOP TCGL Operações"><img class="portal-brand-art" src="../assets/img/portal-ciop-claro.png?v=20261029logo1" alt="Portal CIOP"><span class="portal-brand-meta">TCGL · Operações</span></a>
   <div class="title-wrap">
-    <h1 class="relatorio-title-art" aria-label="Relatórios"><img src="../assets/img/titulo-relatorio.png" alt="Relatórios"></h1>
-    <div class="header-subtitle">Histórico de evidências de autuações</div>
+    <h1 class="archive-title">Arquivo de Autos</h1>
+    <div class="header-subtitle">Evidências de autuações · CIOP</div>
   </div>
   <div class="header-actions">
     <div class="ciop-session" aria-label="Sessão do usuário">
@@ -85,13 +98,15 @@ td{color:#1f2937;font-weight:600}
 <main class="container">
   <div class="toolbar">
     <a class="btn-portal" href="relatorios.html"><span class="btn-icon"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></span>Relatórios</a>
-    <a class="btn-secondary" href="evidencias-autuacoes.html">Nova evidência</a>
+    <a class="btn-secondary" href="evidencias-autuacoes.html">Voltar aos autos ativos</a>
   </div>
 
   <section class="panel">
-    <h2>Histórico de evidências</h2>
-    <p>Autos da planilha CMTU e fichas gravadas na AWS (S3 + banco). No editor dá para reabrir fotos e textos em outro computador.</p>
+    <h2>Consulta de autos arquivados</h2>
+    <p>Consulte fichas finalizadas, visualize evidências e imprima PDFs. Registros antigos da planilha permanecem disponíveis em um filtro separado.</p>
+    <div class="archive-kpis"><button type="button" data-tipo="arquivo"><span>Autos finalizados</span><strong id="totalArquivo">—</strong></button><button type="button" data-tipo="planilha"><span>Registros da planilha</span><strong id="totalPlanilha">—</strong></button></div>
     <div class="filters">
+      <div class="field"><label for="filtroTipo">Exibir</label><select id="filtroTipo"><option value="arquivo">Finalizados</option><option value="planilha">Somente planilha</option><option value="todos">Todos os arquivados e legados</option></select></div>
       <div class="field grow">
         <label for="filtroQ">Busca</label>
         <input id="filtroQ" placeholder="Protocolo, notificação, carro, motorista…">
@@ -105,11 +120,12 @@ td{color:#1f2937;font-weight:600}
         <input id="filtroAte" type="date">
       </div>
       <button type="button" class="btn-primary" id="btnBuscar">Filtrar</button>
+      <button type="button" class="btn-secondary" id="btnLimpar">Limpar filtros</button>
       <button type="button" class="btn-secondary" id="btnCsv">Exportar CSV</button>
     </div>
   </section>
 
-  <p class="status" id="statusLinha">Carregando histórico...</p>
+  <p class="status" id="statusLinha" role="status" aria-live="polite">Carregando histórico...</p>
   <div class="table-wrap">
     <table>
       <thead>
@@ -124,7 +140,7 @@ td{color:#1f2937;font-weight:600}
           <th>Agente</th>
           <th>Evidenciado em</th>
           <th>Usuário</th>
-          <th>Origem</th>
+          <th>Situação / Ações</th>
         </tr>
       </thead>
       <tbody id="tbodyHist">
@@ -135,7 +151,7 @@ td{color:#1f2937;font-weight:600}
 </main>
 
 <footer class="page-footer">Portal CIOP · Histórico de evidências · TCGL</footer>
-<script type="module" src="../assets/js/evidencias-historico.js?v=20260827planilha"></script>
+<script type="module" src="../assets/js/evidencias-historico.js?v=20261214arquivo1"></script>
 <script src="../assets/js/portal-futuristic.js?v=20261022home" defer></script>
 </body>
 </html>

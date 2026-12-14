@@ -184,7 +184,7 @@ function lerAutosLocais() {
 function mesclar(planilha, locais, nuvem) {
   const mapa = new Map();
   planilha.forEach((row) => mapa.set(chaveRegistro(row), row));
-  const extra = [...(nuvem || []), ...(locais || [])];
+  const extra = [...(locais || []), ...(nuvem || [])];
   extra.forEach((row) => {
     const k = chaveRegistro(row);
     if (!k || k === "#") {
@@ -197,7 +197,7 @@ function mesclar(planilha, locais, nuvem) {
       const origens = new Set([atual.origem, row.origem].filter(Boolean));
       let origem = row.origem;
       if (origens.has("planilha") && (origens.has("nuvem") || origens.has("local"))) origem = "ambos";
-      mapa.set(k, { ...atual, ...row, id: row.id || atual.id, origem });
+      mapa.set(k, { ...atual, ...row, evidenciadoEm: row.evidenciadoEm || atual.evidenciadoEm || "", usuario: row.usuario || atual.usuario || "", id: row.id || atual.id, origem });
     }
   });
   return [...mapa.values()].sort((a, b) => {
@@ -237,11 +237,15 @@ function aplicarFiltros(lista) {
     .trim()
     .toLowerCase();
   const de = $("filtroDe").value;
+  const tipo = $("filtroTipo").value;
   const ate = $("filtroAte").value;
   return lista.filter((row) => {
+    if (tipo === "arquivo" && row.status !== "finalizado") return false;
+    if (tipo === "planilha" && row.status !== "planilha") return false;
+    if (tipo === "todos" && !["finalizado","planilha"].includes(row.status)) return false;
     const iso = row.evidenciadoEm ? dataIso(row.evidenciadoEm) : row.dataIso;
-    if (de && iso && iso < de) return false;
-    if (ate && iso && iso > ate) return false;
+    if (de && (!iso || iso < de)) return false;
+    if (ate && (!iso || iso > ate)) return false;
     if (q && !valorFiltro(row, "q").includes(q)) return false;
     return true;
   });
@@ -254,6 +258,8 @@ function badgeOrigem(row) {
   return '<span class="tag tag-sheet">Planilha</span>';
 }
 
+function esc(v) { return String(v ?? "").replace(/[&<>"\']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\'":"&#39;"}[c])); }
+
 function renderTabela(lista) {
   const tb = $("tbodyHist");
   if (!lista.length) {
@@ -264,20 +270,20 @@ function renderTabela(lista) {
     .map((row) => {
       const notif = padNotificacao(row.autoId) || "—";
       const abrir = row.id
-        ? `<a class="btn-link" href="evidencias-autuacoes.html?id=${encodeURIComponent(row.id)}">Abrir editor</a>`
+        ? `<a class="btn-link" href="evidencias-autuacoes.html?id=${encodeURIComponent(row.id)}">Consultar ficha</a>`
         : "";
       return `<tr>
-        <td>${row.data || "—"}</td>
-        <td>${row.protocolo || "—"}</td>
-        <td>${notif}</td>
-        <td>${row.motivo || "—"}</td>
-        <td>${row.carro || "—"}</td>
-        <td>${row.linha || "—"}</td>
-        <td>${row.motorista || "—"}</td>
-        <td>${row.agente || "—"}</td>
-        <td>${row.evidenciadoEm || "—"}</td>
-        <td>${row.usuario || "—"}</td>
-        <td>${badgeOrigem(row)} ${abrir}</td>
+        <td>${esc(row.data || "—")}</td>
+        <td>${esc(row.protocolo || "—")}</td>
+        <td>${esc(notif)}</td>
+        <td>${esc(row.motivo || "—")}</td>
+        <td>${esc(row.carro || "—")}</td>
+        <td>${esc(row.linha || "—")}</td>
+        <td>${esc(row.motorista || "—")}</td>
+        <td>${esc(row.agente || "—")}</td>
+        <td>${esc(row.evidenciadoEm || "—")}</td>
+        <td>${esc(row.usuario || "—")}</td>
+        <td>${row.status === "finalizado" ? '<span class="tag tag-ok">Finalizado</span>' : '<span class="tag tag-sheet">Registro da planilha</span>'}<br>${badgeOrigem(row)} ${abrir}</td>
       </tr>`;
     })
     .join("");
@@ -342,6 +348,8 @@ async function carregar() {
     console.warn(err);
   }
   cache = mesclar(planilha, locais, nuvem);
+  $("totalArquivo").textContent = cache.filter(r => r.status === "finalizado").length;
+  $("totalPlanilha").textContent = cache.filter(r => r.status === "planilha").length;
   const filtrada = aplicarFiltros(cache);
   renderTabela(filtrada);
   setStatus(
@@ -353,11 +361,16 @@ let iniciado = false;
 function iniciar() {
   if (iniciado) return;
   iniciado = true;
-  $("btnBuscar").addEventListener("click", () => {
+  const atualizar = () => {
     const filtrada = aplicarFiltros(cache);
     renderTabela(filtrada);
-    setStatus(`${filtrada.length} evidência(s) no filtro.`);
-  });
+    setStatus(`${filtrada.length} registro(s) no filtro.`);
+  };
+  $("btnBuscar").addEventListener("click", atualizar);
+  $("filtroQ").addEventListener("input", atualizar);
+  ["filtroDe","filtroAte","filtroTipo"].forEach(id => $(id).addEventListener("change", atualizar));
+  $("btnLimpar").addEventListener("click", () => { ["filtroQ","filtroDe","filtroAte"].forEach(id => $(id).value = ""); $("filtroTipo").value = "arquivo"; atualizar(); });
+  document.querySelectorAll("[data-tipo]").forEach(btn => btn.addEventListener("click", () => { $("filtroTipo").value = btn.dataset.tipo; atualizar(); }));
   $("filtroQ").addEventListener("keydown", (e) => {
     if (e.key === "Enter") $("btnBuscar").click();
   });
