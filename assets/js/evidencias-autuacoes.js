@@ -43,7 +43,7 @@ function formatarNotificacaoCampo(autoId) {
 function rotuloAutoCapa(auto) {
   const prot = String(auto?.protocolo || auto?.notificacao || "").trim();
   const pad = padNotificacao(auto?.autoId || auto?.autoNumero);
-  if (prot && pad) return `${prot} - Nº${pad}`;
+  if (prot && pad) return `${prot} Nº${pad}`;
   if (prot) return prot;
   if (pad) return `Nº${pad}`;
   return "—";
@@ -267,9 +267,10 @@ async function carregarAutuacoes() {
 function catalogoDoAuto(auto) {
   const notif = String(auto.notificacao || auto.protocolo || "").trim();
   const autoId = String(auto.autoId || "").replace(/^0+/, "");
+  if (auto.origem === "notificacao-cmtu" && (!notif || !autoId)) return null;
   if (notif && autoId) {
     const hit = autuacoesIndex.get(`${notif}#${autoId}`);
-    if (hit) return hit;
+    return hit || null;
   }
   if (notif && autuacoesIndex.has(notif)) return autuacoesIndex.get(notif);
   if (autoId) {
@@ -637,6 +638,79 @@ async function renderPdfPage(pdf, pageNumber, scale = 1.35) {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
+// OCR local no navegador: somente recortes dos identificadores, sem envio do PDF.
+async function criarOcrCmtu() {
+  if (!window.Tesseract) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("OCR indisponível"));
+      document.head.appendChild(script);
+    });
+  }
+  return window.Tesseract.createWorker("eng", 1);
+}
+
+async function recorteCmtu(page, x, y, w, h, vermelho = false) {
+  const viewport = page.getViewport({ scale: 3 });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+  const crop = document.createElement("canvas");
+  crop.width = Math.ceil(canvas.width * w); crop.height = Math.ceil(canvas.height * h);
+  const ctx = crop.getContext("2d");
+  ctx.drawImage(canvas, Math.floor(canvas.width*x), Math.floor(canvas.height*y),
+    crop.width,crop.height,0,0,crop.width,crop.height);
+  if (vermelho) {
+    const im = ctx.getImageData(0,0,crop.width,crop.height);
+    for(let i=0;i<im.data.length;i+=4){
+      const r=im.data[i],g=im.data[i+1],b=im.data[i+2];
+      const v=r-g>18 && r-b>10 && g<225 ? 0 : 255;
+      im.data[i]=im.data[i+1]=im.data[i+2]=v;
+    }
+    ctx.putImageData(im,0,0);
+  }
+  canvas.width=canvas.height=0;
+  return crop;
+}
+
+function numeroNotificacaoCmtu(texto) {
+  const candidatos = [...String(texto || "").matchAll(/\b(\d{5})\s*\/\s*(20\d{2})\b/g)];
+  const unicos = [...new Set(candidatos.map(m=>m[1]+"/"+m[2]))];
+  return unicos.length===1 ? unicos[0] : "";
+}
+
+function numeroCarimboCmtu(texto) {
+  const candidatos = [...String(texto || "").matchAll(/(?:^|\D)(0(?:\s*\d){5})(?!\s*\d)/g)];
+  const unicos = [...new Set(candidatos.map(m=>String(Number(m[1].replace(/\s/g,"")))))];
+  return unicos.length===1 && unicos[0]!=="0" ? unicos[0] : "";
+}
+
+async function identificarParCmtu(worker, pageNotif, pageAuto, textNotif, textAuto) {
+  let protocolo="", autoId="";
+  if(worker && pageAuto) {
+    try {
+      await worker.setParameters({tessedit_char_whitelist:"", tessedit_pageseg_mode:"6"});
+      const capa=await recorteCmtu(pageNotif,.025,.075,.67,.27);
+      const a=await worker.recognize(capa);
+      if(a.data.confidence>=65) protocolo=numeroNotificacaoCmtu(a.data.text);
+      await worker.setParameters({tessedit_char_whitelist:"0123456789", tessedit_pageseg_mode:"7"});
+      const selo=await recorteCmtu(pageAuto,.64,.065,.32,.12,true);
+      const b=await worker.recognize(selo);
+      if(b.data.confidence>=65) autoId=numeroCarimboCmtu(b.data.text);
+    } catch(err){console.warn("Leitura visual CMTU:",err);}
+  }
+  // Texto digitalizado só preenche automaticamente quando o catálogo confirma o par.
+  const pTexto=extrairNotificacao(textNotif), aTexto=extrairAutoId(textNotif,textAuto);
+  if(!protocolo || !autoId){
+    const p=protocolo||pTexto, a=autoId||aTexto;
+    if(p && a && autuacoesIndex.has(p+"#"+a)){protocolo=p;autoId=a;}
+  }
+  return {protocolo,notificacao:protocolo,autoId,autoNumero:rotuloAutoCapa({protocolo,autoId})};
+}
+
 async function importNotificationPdf(file, onProgress) {
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
@@ -644,7 +718,9 @@ async function importNotificationPdf(file, onProgress) {
   const lote = file.name.replace(/\.pdf$/i, "");
   const loteEm = new Date().toISOString();
   const created = [];
-
+  let worker = null;
+  try { worker = await criarOcrCmtu(); } catch(err) { console.warn("OCR indisponível; confira os identificadores.",err); }
+  try {
   for (let i = 1; i <= total; i += 2) {
     if (onProgress) onProgress(i, total);
     const notifPage = i;
@@ -654,11 +730,13 @@ async function importNotificationPdf(file, onProgress) {
     const textNotif = await extractPageText(pageNotif);
     const textAuto = pageAutoObj ? await extractPageText(pageAutoObj) : "";
     const hints = extractAutoHints(textNotif, textAuto);
+    const identidade = await identificarParCmtu(worker,pageNotif,pageAutoObj,textNotif,textAuto);
+    if (identidade.protocolo !== hints.protocolo || identidade.autoId !== hints.autoId) hints.data = extrairDataLavratura(textNotif);
+    Object.assign(hints, identidade);
     const paginaNotif = await renderPdfPage(pdf, notifPage, 1.15);
     const paginaAuto = autoPage !== notifPage ? await renderPdfPage(pdf, autoPage, 1.25) : "";
 
-    const item = enriquecerComCatalogos(
-      blankAuto({
+    const item = blankAuto({
         lote,
         loteEm,
         ordemPdf: created.length + 1,
@@ -676,8 +754,8 @@ async function importNotificationPdf(file, onProgress) {
         paginaNotif,
         paginaAuto,
         imagens: []
-      })
-    );
+      });
+    if (item.protocolo && item.autoId) enriquecerComCatalogos(item);
     if (item.carro && item.motivo && !item.texto1) {
       item.texto1 = `Através do CAD, consta que o veículo ${item.carro} foi autuado por ${String(item.motivo).toLowerCase()}.`;
     }
@@ -688,6 +766,7 @@ async function importNotificationPdf(file, onProgress) {
     await dbPut(item);
   }
   return created;
+  } finally { if(worker) await worker.terminate(); await pdf.destroy(); }
 }
 
 async function importEvidencePdf(file) {
@@ -767,9 +846,9 @@ function atualizarCapaAutoNumero(autoOuTexto) {
 
 function readFormInto(auto) {
   auto.protocolo = $("fProtocolo") ? $("fProtocolo").value.trim() : auto.protocolo;
-  if (auto.protocolo) auto.notificacao = auto.protocolo;
+  auto.notificacao = auto.protocolo || "";
   const nAuto = numeroAutoId($("fAutoNumero").value);
-  if (nAuto) auto.autoId = nAuto;
+  auto.autoId = nAuto || "";
   auto.autoNumero = rotuloAutoCapa(auto);
   atualizarCapaAutoNumero(auto);
   auto.data = $("fData").value.trim();
@@ -908,7 +987,7 @@ function renderList() {
     el.className = `auto-item${a.id === selectedId ? " is-active" : ""} status-${a.status}`;
     el.innerHTML = `
       <div class="auto-item-top">
-        <strong>${a.carro || (a.autoId ? `Auto ${a.autoId}` : "—")}</strong>
+        <strong>${escapeHtml(a.protocolo && a.autoId ? rotuloAutoCapa(a) : "Conferir identificação")}</strong>
         <span class="pill">${statusLabel(a.status)}</span>
       </div>
       <div class="auto-item-meta">${a.data || "sem data"} · Carro ${a.carro || "—"} · Linha ${a.linha || "—"}${a.linhaNome ? ` ${a.linhaNome}` : ""}</div>
@@ -1464,7 +1543,10 @@ function printPreview() {
 async function finalizeCurrent() {
   const auto = selected();
   if (!auto || auto.status === "finalizado") return;
-  if (!confirm("Finalizar este auto e enviá-lo ao Arquivo?")) return;
+  const protocolo = $("fProtocolo").value.trim();
+  const numero = numeroAutoId($("fAutoNumero").value);
+  if (auto.origem === "notificacao-cmtu" && (!/^\d{5}\/20\d{2}$/.test(protocolo) || !numero || numero.length > 6)) { setStatus("Confira o número da notificação e do auto antes de finalizar.", true); return; }
+  if (!confirm(auto.origem === "notificacao-cmtu" ? `Confira com as imagens originais: ${protocolo} Nº${String(numero).padStart(6,"0")}. Finalizar e arquivar?` : "Finalizar este auto e enviá-lo ao Arquivo?")) return;
   const btn = $("btnFinalizar"); btn.disabled = true;
   const workspace = document.querySelector(".workspace"); workspace.inert = true;
   try {
@@ -1598,7 +1680,8 @@ async function handleFiles(fileList) {
         autos = created.concat(autos);
         selectedId = created[0]?.id || selectedId;
         if (selectedId) fillForm(selected());
-        setStatus(`${created.length} autos criados a partir da notificação.`);
+        const revisar = created.filter(a => !a.protocolo || !a.autoId).length;
+        setStatus(`${created.length} autos importados · ${revisar} precisam de conferência dos números. Confira as imagens antes de finalizar.`, revisar > 0);
       } else {
         const parsed = parseEvidenceFilename(file.name);
         const alvo = acharAutoDoLote(loteCriado, parsed);

@@ -507,7 +507,7 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
 @media(max-width:1100px){body .workspace{grid-template-columns:1fr}body .side{max-height:none}.lista{max-height:40vh;min-height:90px}}
 @media(max-width:600px){body .workspace{padding:8px;gap:10px}body .editor-scroll{padding:6px}.editor-panel .sheet-title-row{grid-template-columns:1fr}#editorPanel .sheet-capa-title,#editorPanel .sheet-protocolo{grid-column:1;justify-self:center}#editorPanel .sheet-title-spacer{display:none}#editorPanel .sheet-brand{grid-template-columns:50px 1fr 50px;gap:6px;padding:10px}#editorPanel .sheet-brand-logo img{max-width:100%}}
 </style>
-</head>
+<style>.auto-item-top strong{overflow-wrap:anywhere;min-width:0;font-size:12px}.auto-item-top .pill{flex-shrink:0}</style></head>
 <body data-require-usuarios="odair.marin@icloud.com" data-require-somente-usuarios="true">
 <div class="body-bg-wall" aria-hidden="true"></div>
 <div class="body-bg-stain" aria-hidden="true"></div>
@@ -552,7 +552,7 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
     </div>
     <div class="drop" id="dropImport" role="button" tabindex="0">
       <strong>PDF notificação CMTU</strong>
-      <span>Solte o PDF da CMTU (notificação + autos).<br>Preenche auto, protocolo, veículo e linha quando constarem.</span>
+      <span>Solte o PDF da CMTU (notificação + autos).<br>Identifica a notificação e o auto por leitura visual. Confira os números nas imagens antes de finalizar.</span>
       <input id="fileImport" type="file" accept=".pdf,image/*" multiple hidden>
     </div>
     <div class="list-tools">
@@ -637,8 +637,8 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
               <div class="row-excel">
                 <div class="field span-2"><label>Data</label><input id="fData" placeholder="05/05/2026"></div>
                 <div class="field span-2"><label>Horário</label><input id="fHorario" placeholder="13:49"></div>
-                <div class="field span-2"><label>Protocolo</label><input id="fProtocolo" placeholder="31882/2026" autocomplete="off"></div>
-                <div class="field span-2"><label>Notificação</label><input id="fAutoNumero" placeholder="Nº 000020" autocomplete="off"></div>
+                <div class="field span-2"><label>Nº da notificação CMTU</label><input id="fProtocolo" placeholder="32878/2026" autocomplete="off"></div>
+                <div class="field span-2"><label>Nº do auto de infração</label><input id="fAutoNumero" placeholder="Nº 001976" autocomplete="off"></div>
               </div>
               <div class="row-excel">
                 <div class="field"><label>Linha</label><input id="fLinha" placeholder="407" autocomplete="off"></div>
@@ -704,7 +704,7 @@ html.dk-dark .auto-item-meta,html.dk-dark .auto-item-sub{color:#a9b9d0}
 
     <div id="pdfOffscreen" aria-hidden="true"></div>
 <script src="../assets/js/veiculos-placa-data.js?v=20260717e"></script>
-<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214arquivo1"></script>
+<script type="module" src="../assets/js/evidencias-autuacoes.js?v=20261214cmtu2"></script>
 <script src="../assets/js/portal-futuristic.js?v=20261022home" defer></script>
 </body>
 </html>
