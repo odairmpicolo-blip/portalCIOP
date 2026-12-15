@@ -1,13 +1,13 @@
 {
-  "atualizadoEm": "2026-12-14T06:00:55.051Z",
+  "atualizadoEm": "2026-12-15T01:20:16.691Z",
   "arquivo": "recente.json",
   "origem": "google-sheets",
-  "total": 108059,
-  "total_clever": 28814,
+  "total": 108274,
+  "total_clever": 29029,
   "total_tcgl": 68615,
   "total_fleetbus": 10630,
   "data_de": "2025-11-01",
-  "data_ate": "2026-12-10",
+  "data_ate": "2026-12-11",
   "kmPorMes": [
     {
       "mes": "2025-11",
@@ -291,10 +291,10 @@
         "dias": 0
       },
       "clever": {
-        "km": 395901,
-        "registros": 2022,
+        "km": 440907,
+        "registros": 2237,
         "veiculos": 227,
-        "dias": 10
+        "dias": 11
       },
       "fleetbus": {
         "km": 0,
@@ -325,7 +325,7 @@
         "veiculos": 252
       },
       "clever": {
-        "km": 6405560,
+        "km": 6450566,
         "veiculos": 235
       },
       "fleetbus": {
@@ -336,7 +336,7 @@
   },
   "dataAtePorFonte": {
     "tcgl": "2026-08-20",
-    "clever": "2026-12-10",
+    "clever": "2026-12-11",
     "fleetbus": "2026-11-16"
   }
 }
