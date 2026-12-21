@@ -1135,7 +1135,7 @@ html.dk-dark .paper label{
 <script type="module">
 import { buscarUsuarioFirestore, normalizarCadastro } from "../assets/js/portal-firestore.js";
 import { usuarios as usuariosLocais } from "../assets/js/usuarios.js";
-import { TIPOS_RELATORIO, gerarTextoModelo, gerarTextoIA, corrigirTextoIA, configurarRelatorioIa, resumirErroIa } from "../assets/js/relatorio-ia.js?v=20261112a";
+import { TIPOS_RELATORIO, gerarTextoModelo, gerarTextoIA, corrigirTextoIA, configurarRelatorioIa, resumirErroIa } from "../assets/js/relatorio-ia.js?v=20261221a";
 import { salvarPdfRelatorioOcorrencia } from "../assets/js/relatorio-storage.js?v=20260817a";
 import { initPortalAwsRuntime } from "../assets/js/portal-aws-config.js";
 
@@ -1250,18 +1250,12 @@ function aplicarCamposModelo() {
 
 function aplicarModoInformativo() {
     const informativo = ehInformativo();
-    blocoFuncionario?.classList.toggle("oculto", informativo);
-    wrapProtocoloInformativo.hidden = !informativo;
-    document.querySelectorAll(".preview-funcionario").forEach((el) => el.classList.toggle("oculto", informativo));
+    blocoFuncionario?.classList.remove("oculto");
+    wrapProtocoloInformativo.hidden = true;
+    document.querySelectorAll(".preview-funcionario").forEach((el) => el.classList.remove("oculto"));
     if (preview.titulo) {
         preview.titulo.textContent = informativo ? "RELATÓRIO INFORMATIVO" : "RELATÓRIO DE OCORRÊNCIAS";
         preview.titulo.classList.toggle("report-title-informativo", informativo);
-    }
-    if (informativo) {
-        campos.registro.value = "";
-        campos.nome.value = "";
-        campos.funcao.value = "";
-        if (numeroRelatorioInfo) numeroRelatorioInfo.value = campos.numero.value;
     }
 }
 
@@ -1286,8 +1280,8 @@ async function executarGeracaoIA() {
         setStatus("Selecione um modelo de relatório antes de gerar com IA.", "erro");
         return;
     }
-    if (!ehInformativo() && !String(campos.registro.value || "").trim()) {
-        setStatus("Informe o registro do funcionário ou escolha Relatório informativo.", "erro");
+    if (!String(campos.registro.value || "").trim() || !campos.nome.value) {
+        setStatus("Informe um registro de funcionário válido antes de gerar o texto.", "erro");
         return;
     }
     if (iaBusy) return;
@@ -1657,7 +1651,6 @@ function atualizarPreview() {
 }
 
 function preencherFuncionarioPorRegistro() {
-    if (ehInformativo()) return;
     const registro = String(campos.registro.value || "").trim();
     const funcionario = funcionarios.find((item) => item.registro === registro);
     campos.nome.value = funcionario?.nome || "";
@@ -1806,16 +1799,15 @@ document.addEventListener("click", (ev) => {
 });
 function dadosProtocolo() {
     const analista = usuarioCriador;
-    const informativo = ehInformativo();
     const tipoDocumento = TIPO_DOCUMENTO_PROTOCOLO;
-    const registroFuncionario = informativo ? "INFORMATIVO" : String(campos.registro.value || "").trim();
-    const nomeFuncionario = informativo ? "INFORMATIVO" : String(campos.nome.value || "").trim();
-    const funcaoFuncionario = informativo ? "" : String(campos.funcao.value || "").trim();
+    const registroFuncionario = String(campos.registro.value || "").trim();
+    const nomeFuncionario = String(campos.nome.value || "").trim();
+    const funcaoFuncionario = String(campos.funcao.value || "").trim();
     const dataDocumento = normalizarDataInput(campos.data.value);
     const dataDocumentoIso = campos.data.value;
     const analistaTexto = analista ? ((analista.registro ? analista.registro + " - " : "") + analista.nome).toUpperCase() : "";
     const cargoAnalista = textoCargoAssinatura(analista);
-    const funcionarioTexto = nomeFuncionario && registroFuncionario && registroFuncionario !== "INFORMATIVO"
+    const funcionarioTexto = nomeFuncionario && registroFuncionario
         ? registroFuncionario + " - " + nomeFuncionario
         : registroFuncionario;
 
@@ -1933,7 +1925,7 @@ async function registrarProtocolo() {
         setStatus("Não foi possível identificar o próximo protocolo livre.", "erro");
         return false;
     }
-    if (!ehInformativo() && (!dados.funcionario || !campos.nome.value)) {
+    if (!dados.funcionario || !campos.nome.value) {
         setStatus("Digite um registro de funcionário válido antes de gerar o PDF.", "erro");
         return false;
     }
@@ -2382,11 +2374,9 @@ document.getElementById("emailEnviadoOverlay")?.addEventListener("click", (ev) =
 document.getElementById("enviarTopoBtn").addEventListener("click", enviarRelatorio);
 window.addEventListener("beforeprint", atualizarCorpoPDF);
 document.getElementById("limparBtn").addEventListener("click", () => {
-    if (!ehInformativo()) {
-        campos.registro.value = "";
-        campos.nome.value = "";
-        campos.funcao.value = "";
-    }
+    campos.registro.value = "";
+    campos.nome.value = "";
+    campos.funcao.value = "";
     campos.carro.value = "";
     campos.linha.value = "";
     corpoFoiEditado = false;
