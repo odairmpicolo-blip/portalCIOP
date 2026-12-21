@@ -101,6 +101,7 @@ export function gerarTextoModelo(tipoId, ctx) {
 
         informativo:
             ab + " o CIOP registra, para conhecimento, as informações descritas a seguir.\n\n" +
+            "Funcionário: " + (ctx.nome || "nome do funcionário") + ", registro " + (ctx.registro || "registro") + (ctx.funcao ? ", função: " + ctx.funcao : "") + ".\n\n" +
             (ctx.carro || ctx.linha
                 ? "Referência operacional: " + [ctx.carro ? "carro " + ctx.carro : "", ctx.linha ? "linha/rota " + ctx.linha : ""].filter(Boolean).join(", ") + ".\n\n"
                 : "") +
@@ -118,9 +119,8 @@ function montarPromptGeracao(tipoId, ctx) {
     return [
         "Você redige relatórios operacionais da TCGL (transporte coletivo) em português do Brasil.",
         "Tipo: " + tipo.label + ".",
-        tipo.informativo
-            ? "Relatório informativo SEM identificação de funcionário. Use tom formal e objetivo."
-            : "Funcionário: " + (ctx.funcao || "") + " " + (ctx.nome || "") + ", registro " + (ctx.registro || "") + ".",
+        "Funcionário: " + (ctx.funcao || "") + " " + (ctx.nome || "") + ", registro " + (ctx.registro || "") + ".",
+        tipo.informativo ? "Relatório informativo com identificação do funcionário. Use tom formal e objetivo, sem atribuir responsabilidade não informada." : "",
         "Data: " + (ctx.data || "") + (ctx.horario ? ", horário da ocorrência: " + ctx.horario : "") + ".",
         (ctx.carro ? "Carro: " + ctx.carro + ". " : "") + (ctx.linha ? "Linha: " + ctx.linha + "." : ""),
         (ctx.quantidade || ctx.minutos ? "Minutos de adiantamento: " + (ctx.quantidade || ctx.minutos) + "." : ""),
