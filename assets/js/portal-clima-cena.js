@@ -419,6 +419,51 @@
     }, wait);
   }
 
+  /* A Open-Meteo é modelo, não medição, e marca "garoa" (51) com 0,03 mm, num traço que
+     não molha a rua. Em 29/12/2026 a TV dizia "Garoa fraca" com 35 °C e poucas nuvens no
+     aeroporto. Aqui o código fraco só vale com volume mínimo; abaixo disso a condição sai
+     da cobertura de nuvens. Chuva moderada, forte e trovoada não são tocadas, nem a
+     probabilidade, que continua aparecendo ao lado. */
+  var CODIGOS_FRACOS = [51, 53, 55, 61, 80];
+  var MM_HORA_MIN = 0.2;
+  var MM_DIA_MIN = 1;
+  function codigoNuvem(cobertura) {
+    var n = Number(cobertura);
+    if (cobertura == null || !isFinite(n)) return 3;
+    if (n < 15) return 0;
+    if (n < 40) return 1;
+    if (n < 75) return 2;
+    return 3;
+  }
+  function semTraco(data) {
+    if (!data) return data;
+    var ehFraco = function (c) { return CODIGOS_FRACOS.indexOf(Number(c)) >= 0; };
+    var cur = data.current;
+    if (cur && ehFraco(cur.weather_code) && cur.precipitation != null) {
+      var porHora = Number(cur.precipitation) * 3600 / (Number(cur.interval) || 3600);
+      if (porHora < MM_HORA_MIN) cur.weather_code = codigoNuvem(cur.cloud_cover);
+    }
+    var h = data.hourly || {};
+    (h.weather_code || []).forEach(function (c, i) {
+      var mm = h.precipitation && h.precipitation[i];
+      if (ehFraco(c) && mm != null && Number(mm) < MM_HORA_MIN) h.weather_code[i] = codigoNuvem(h.cloud_cover && h.cloud_cover[i]);
+    });
+    var d = data.daily || {};
+    (d.weather_code || []).forEach(function (c, i) {
+      var mm = d.precipitation_sum && d.precipitation_sum[i];
+      if (!ehFraco(c) || mm == null || Number(mm) >= MM_DIA_MIN) return;
+      var soma = 0, n = 0;
+      (h.time || []).forEach(function (t, k) {
+        var hora = Number(String(t).slice(11, 13));
+        var v = h.cloud_cover && h.cloud_cover[k];
+        if (String(t).slice(0, 10) === d.time[i] && hora >= 7 && hora <= 18 && v != null) { soma += Number(v); n += 1; }
+      });
+      if (n) d.weather_code[i] = codigoNuvem(soma / n);
+    });
+    return data;
+  }
+
+  w.portalClimaSemTraco = semTraco;
   w.portalClimaTz = TZ;
   w.portalRotuloClima = rotuloClima;
   w.portalGrupoClima = grupoClima;
