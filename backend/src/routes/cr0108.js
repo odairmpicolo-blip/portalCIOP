@@ -584,18 +584,30 @@ async function consultarIcv(req) {
   }
   const tipoDia = condTipoDia(req);
   if (tipoDia) cond.push(tipoDia);
-  const r = await query(
+  /* icv_actual é o índice exibido na CIOP TV. Se a tabela de uma área ainda não tiver
+     a coluna, a consulta repete sem ela (42703) e o campo vai nulo, em vez de derrubar
+     a tela inteira. */
+  const consulta = (actual) => query(
     `SELECT data_ref::text AS data,
             ${numero("icv")}             AS icv,
+            ${actual ? numero("icv_actual") : "NULL"} AS icv_actual,
             ${numero("scheduled_trips")} AS "scheduled_trips",
             ${numero("trips")}           AS trips
      FROM ${tabela} ${cond.length ? `WHERE ${cond.join(" AND ")}` : ""}
      ORDER BY data_ref`,
     par
   );
+  let r;
+  try {
+    r = await consulta(true);
+  } catch (err) {
+    if (err.code !== "42703") throw err;
+    r = await consulta(false);
+  }
   const dias = r.rows.map((x) => ({
     data: String(x.data || "").slice(0, 10),
     icv: x.icv == null ? null : Number(x.icv),
+    icv_actual: x.icv_actual == null ? null : Number(x.icv_actual),
     scheduled_trips: x.scheduled_trips == null ? null : Number(x.scheduled_trips),
     trips: x.trips == null ? null : Number(x.trips)
   }));
