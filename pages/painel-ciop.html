@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;600;700;800;900&display=swap">
 <link rel="stylesheet" href="../assets/css/portal-clima-anim.css?v=20261030rev1">
-<script src="../assets/js/portal-clima-cena.js?v=20261030rev1"></script>
+<script src="../assets/js/portal-clima-cena.js?v=20261229rev1"></script>
 <style>
   :root{
     --bg-1:#04060f;
@@ -842,7 +842,7 @@
     <section class="slide" id="slide-icv">
       <div class="board board-icv">
         <div class="board-head">
-          <div class="board-kicker">Viagens realizadas / programadas</div>
+          <div class="board-kicker" id="icvIndice">ICV Actual</div>
           <div class="board-note">Três áreas · escala de 0 a 100%</div>
         </div>
         <div class="board-grid">
@@ -901,7 +901,7 @@
             </div>
             <div class="firm-block">
               <div class="firm-label">Cumprimento do sistema</div>
-              <div class="firm-note">soma das realizadas ÷ soma das programadas, mesmo período e corte</div>
+              <div class="firm-note">ICV Actual das duas áreas, ponderado pelas viagens programadas</div>
               <div class="firm-week-row">
                 <div class="firm-week-pct" id="weekIcvCiop">—</div>
                 <div class="firm-delta firm-delta-lg flat" id="weekDeltaIcvCiop">—</div>
@@ -1023,7 +1023,7 @@
 const PARAMS = new URLSearchParams(location.search);
 const TCGL_IPV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/ipv?token=" + encodeURIComponent("IPV@2026");
 const TCGL_ICV_URL = "https://62wvo4yk9b.execute-api.sa-east-1.amazonaws.com/cr0108/share/icv?token=" + encodeURIComponent("IPV@2026");
-const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum,uv_index_max&timezone=America%2FSao_Paulo&forecast_days=8";
+const CLIMA_URL = "https://api.open-meteo.com/v1/forecast?latitude=-23.3045&longitude=-51.1696&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,precipitation,cloud_cover,is_day&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,cloud_cover,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,precipitation_sum,uv_index_max&timezone=America%2FSao_Paulo&forecast_days=8";
 const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 const DIAS_ABREV = ["dom","seg","ter","qua","qui","sex","sáb"];
 const DIAS_NOME = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
@@ -1137,7 +1137,21 @@ function seriePorDiaVol(serie, dias = DIAS) {
   });
 }
 
+/* Qual índice cada área está mostrando: true = ICV Actual, false = ICV antigo (API ainda
+   sem icv_actual), null = ainda não leu. O Total nunca mistura os dois. */
+const icvUsaActual = { tcgl: null, londrisul: null };
+function marcarIndiceIcv(origem, usa) {
+  icvUsaActual[origem] = usa;
+  const el = document.getElementById("icvIndice");
+  if (!el) return;
+  const antigas = [["tcgl", "TCGL"], ["londrisul", "LondriSul"]].filter(([k]) => icvUsaActual[k] === false).map(([, n]) => n);
+  el.textContent = antigas.length ? "ICV antigo em " + antigas.join(" e ") + " · ICV Actual pendente na API" : "ICV Actual";
+}
+
 function icvPeso(a, b) {
+  if (icvUsaActual.tcgl != null && icvUsaActual.londrisul != null && icvUsaActual.tcgl !== icvUsaActual.londrisul) {
+    return { ipv: null, pendente: true };
+  }
   const aTem = !!(a && ((a.serie && a.serie.length) || a.ipv != null || (a.somaProg || 0) > 0));
   const bTem = !!(b && ((b.serie && b.serie.length) || b.ipv != null || (b.somaProg || 0) > 0));
   const aVol = (Number(a?.somaProg) || 0) > 0;
@@ -1521,13 +1535,17 @@ const ICV_DIAS_IGNORADOS = {
 function agregarIcv(itens, de, ate, origem) {
   const serie = [];
   let somaProg = 0, somaViag = 0, somaSimples = 0;
+  const usaActual = (itens || []).some((x) => x.icv_actual != null);
+  if ((itens || []).length) marcarIndiceIcv(origem, usaActual);
   for (const x of itens || []) {
     const data = String(x.data || x.date || "").slice(0, 10);
     if (!data || data < de || data > ate || x.sem_dados || ICV_DIAS_IGNORADOS[origem]?.has(data)) continue;
-    const icv = toPct(x.icv);
+    const bruto = usaActual ? x.icv_actual : x.icv;
+    const icv = bruto == null ? null : toPct(bruto);
     if (icv == null) continue;
     const prog = Number(x.scheduled_trips ?? x.viagensProgramadas) || 0;
-    const viag = Number(x.trips ?? x.viagens) || 0;
+    /* No ICV Actual a semana e o Total ponderam o índice de cada dia pelas programadas. */
+    const viag = usaActual ? (icv / 100) * prog : Number(x.trips ?? x.viagens) || 0;
     serie.push({ data, ipv: icv, prog, viag });
     if (prog > 0) {
       somaProg += prog;
@@ -1639,6 +1657,7 @@ function montarHorasClima(hourly, daily, atual) {
       temp,
       code,
       rain: hourly.precipitation_probability?.[i],
+      mm: hourly.precipitation?.[i],
       isDay: (window.portalEscolherCena ? window.portalEscolherCena({
         code,
         isDay: isDayFlag,
@@ -1689,7 +1708,9 @@ function pintarTendenciaClima() {
 
   const prob = (h) => (Number.isFinite(Number(h.rain)) ? Number(h.rain) : 0);
   const tempest = hs.find((h) => [95, 96, 99].includes(Number(h.code)));
-  const chuva = hs.find((h) => prob(h) >= 60);
+  /* "Provável" exige volume, não só a porcentagem: 61% de chance de 0,1 mm é chuva isolada. */
+  const mmTotal = hs.reduce((s, h) => s + (Number(h.mm) || 0), 0);
+  const chuva = mmTotal >= 1 ? hs.find((h) => prob(h) >= 60) : null;
   const maxProb = Math.max(...hs.map(prob));
   let cls = "", txt = "Sem chuva relevante nas próximas horas";
   if (tempest) { cls = "is-red"; txt = "Tempestade prevista às " + tempest.label; }
@@ -1742,7 +1763,7 @@ async function buscarClima() {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (data?.current?.temperature_2m == null || !data?.daily?.time) throw new Error("sem dados de previsão");
-    return data;
+    return window.portalClimaSemTraco ? window.portalClimaSemTraco(data) : data;
   } finally {
     clearTimeout(timer);
   }
@@ -2096,8 +2117,10 @@ function pintarTotal(est, ids, diaN) {
     const note = document.querySelector("#card-icv-ciop .firm-note");
     if (note) {
       note.textContent = sys.pendente
-        ? "Volumes de realizadas/programadas indisponíveis — Total não usa média simples"
-        : "soma das realizadas ÷ soma das programadas, mesmo período e corte";
+        ? "Total indisponível: falta volume ou ICV Actual de uma das áreas"
+        : icvUsaActual.tcgl
+          ? "ICV Actual das duas áreas, ponderado pelas viagens programadas"
+          : "soma das realizadas ÷ soma das programadas, mesmo período e corte";
     }
   } else {
     const a = est.tcgl?.ipv;

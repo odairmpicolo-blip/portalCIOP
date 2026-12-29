@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="../assets/css/portal-clima-anim.css?v=20261030rev1">
-<script src="../assets/js/portal-clima-cena.js?v=20261030rev1"></script>
+<script src="../assets/js/portal-clima-cena.js?v=20261229rev1"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
   :root{
@@ -1110,7 +1110,7 @@ const MESES_COMPLETOS = ["janeiro","fevereiro","março","abril","maio","junho","
 const ANO_FIXO = "2026";
 
 const CLIMA_LAT = -23.3045, CLIMA_LON = -51.1696;
-const CLIMA_URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=1`;
+const CLIMA_URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,weather_code,precipitation,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=1`;
 const CLIMA_REFRESH_MS = 15 * 60 * 1000;
 const CLIMA_ICONES = {
   0:"☀️",1:"🌤️",2:"⛅",3:"☁️",45:"🌫️",48:"🌫️",
@@ -1144,6 +1144,9 @@ function climaSvg(code, extraClass, isDay) {
 }
 function marcarCenaClima(code, fxId, isDay) {
   if (window.portalMarcarCenaClima) window.portalMarcarCenaClima(code, fxId, isDay);
+}
+function climaSemTraco(data) {
+  return window.portalClimaSemTraco ? window.portalClimaSemTraco(data) : data;
 }
 function climaEhDia(opts) {
   return window.portalClimaEhDia ? window.portalClimaEhDia(opts) : true;
@@ -1316,7 +1319,7 @@ async function carregarClima() {
   const elHud = document.getElementById("sceneHudTemp");
   if (!el && !elHud) return;
   try {
-    const data = await carregarJson(CLIMA_URL);
+    const data = climaSemTraco(await carregarJson(CLIMA_URL));
     const cod = data?.current?.weather_code;
     const temp = data?.current?.temperature_2m;
     const max = data?.daily?.temperature_2m_max?.[0];
@@ -1941,7 +1944,7 @@ const LIVE = (function () {
    Módulo Previsão do Tempo
 ============================================================ */
 const WEATHER = (function () {
-  const URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=6`;
+  const URL = `https://api.open-meteo.com/v1/forecast?latitude=${CLIMA_LAT}&longitude=${CLIMA_LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,cloud_cover,is_day&hourly=temperature_2m,precipitation_probability,precipitation,cloud_cover,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,sunrise,sunset&timezone=America%2FSao_Paulo&forecast_days=6`;
   const REFRESH_MS = 15 * 60 * 1000;
   const DIAS_SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -1980,18 +1983,19 @@ const WEATHER = (function () {
     }
     cont.innerHTML = html;
 
-    let tempestade = null, chuva = null, maxProb = 0;
+    let tempestade = null, chuva = null, maxProb = 0, mmTotal = 0;
     for (let i = i0; i < Math.min(i0 + 12, tempos.length); i++) {
       const r = h.precipitation_probability?.[i] ?? 0;
       const c = h.weather_code?.[i];
       maxProb = Math.max(maxProb, r);
+      mmTotal += Number(h.precipitation?.[i]) || 0;
       if (tempestade == null && (c === 95 || c === 96 || c === 99)) tempestade = i;
       if (chuva == null && r >= 60) chuva = i;
     }
     const hh = (i) => String(tempos[i]).slice(11, 13) + "h";
     let cls = "green", txt = "☀️ Sem previsão relevante de chuva nas próximas 12 horas";
     if (tempestade != null) { cls = "red"; txt = `⛈️ Atenção: tempestade com raios prevista por volta das ${hh(tempestade)}`; }
-    else if (chuva != null) { cls = "amber"; txt = `☔ Chuva provável a partir das ${hh(chuva)} (até ${maxProb}% de chance)`; }
+    else if (chuva != null && mmTotal >= 1) { cls = "amber"; txt = `☔ Chuva provável a partir das ${hh(chuva)} (até ${maxProb}% de chance)`; }
     else if (maxProb >= 30) { cls = "amber"; txt = `🌦️ Possibilidade de chuva isolada nas próximas 12 horas (até ${maxProb}%)`; }
     alerta.className = "tv-wx-alert tv-wx-alert-" + cls;
     alerta.textContent = txt;
@@ -2022,7 +2026,7 @@ const WEATHER = (function () {
 
   async function carregar() {
     try {
-      const data = await carregarJson(URL);
+      const data = climaSemTraco(await carregarJson(URL));
       const cur = data?.current || {};
       const daily = data?.daily || {};
       if (cur.temperature_2m == null || !daily.time) throw new Error("sem dados de previsão");
